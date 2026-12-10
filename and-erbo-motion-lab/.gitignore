@@ -13,3 +13,4 @@ integration/website-preview/media/
 # soundtracks: regenerate with python3 scripts/audio/synth.py (deterministic) — shipped in the source zip
 assets/audio/*.wav
 assets/audio/*.flac
+__pycache__/
