@@ -12,6 +12,8 @@ import { V2Lab } from './v2/compositions/Lab';
 import { HeroV2, HERO_V2_FRAMES } from './v2/compositions/HeroV2';
 import { ReelV2, REEL_V2_FRAMES } from './v2/compositions/ReelV2';
 import { TikTokV2, TIKTOK_V2_FRAMES } from './v2/compositions/TikTokV2';
+import { ShowcaseV2, SHOWCASE_V2_FRAMES } from './v2/compositions/ShowcaseV2';
+import { BehanceV2, BEHANCE_V2_FRAMES } from './v2/compositions/BehanceV2';
 
 export const Root: React.FC = () => (
   <>
@@ -48,6 +50,8 @@ export const Root: React.FC = () => (
       <Composition id="V2-TikTok" component={TikTokV2} defaultProps={{ hook: 'a' as const }} durationInFrames={TIKTOK_V2_FRAMES} fps={FPS} {...FORMATS.vertical} />
       <Composition id="V2-TikTokHookA" component={TikTokV2} defaultProps={{ hook: 'a' as const }} durationInFrames={90} fps={FPS} {...FORMATS.vertical} />
       <Composition id="V2-TikTokHookB" component={TikTokV2} defaultProps={{ hook: 'b' as const }} durationInFrames={90} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-Showcase" component={ShowcaseV2} durationInFrames={SHOWCASE_V2_FRAMES} fps={FPS} {...FORMATS.landscape} />
+      <Composition id="V2-Behance" component={BehanceV2} durationInFrames={BEHANCE_V2_FRAMES} fps={FPS} {...FORMATS.landscape} />
       <Composition id="V2-Lab" component={V2Lab} durationInFrames={210} fps={FPS} {...FORMATS.landscape} />
     </Folder>
   </>
