@@ -85,7 +85,7 @@ The motion is slow and has weight. Nothing bounces or overshoots, and no element
 
 ## Phase 02: visual tests and the decision
 
-Three tests were built and rendered (`renders/masters/study-*.mp4`, `previews/`):
+Three tests were built and rendered (`renders/behance/studies/and-erbo-study-*.mp4`, `previews/`):
 
 | Test | Result | Verdict |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ different proportions:
 
 ## Logo animation study
 
-Four treatments were compared (`renders/masters/logo-animation-study-master.mp4`):
+Four treatments were compared (`renders/behance/studies/and-erbo-logo-animation-study.mp4`):
 
 1. Letterpress into paper: **chosen for the social formats and Behance (identity application).** It is quiet, tactile and finished.
 2. Rising from silk: **chosen as the TikTok hook.** It is the most surprising, but too theatrical for a closing frame.

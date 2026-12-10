@@ -1,23 +1,39 @@
 #!/usr/bin/env bash
-# Builds the delivery archives in dist/ and verifies them.
-#   and-erbo-motion-lab-source.zip   code, docs, fonts, audio, timelines, website preview (no node_modules, no renders)
-#   and-erbo-motion-lab-renders.zip  every delivered film, cover, poster and keyframe (no CRF-10 masters)
-#   and-erbo-motion-lab-previews.zip contact sheets, storyboards, boards, GIFs, preview keyframes
-# A single "full" zip would be ~400 MB, so the brief's split variant is used.
+# Builds ONE delivery archive, dist/and-erbo-motion-lab-v1-full.zip, verifies it and writes checksums.
+# Contents: code, docs, fonts, website preview, every delivered film/cover/poster/keyframe/motion study,
+# storyboards, contact sheets, boards, logo-study GIF, and the soundtracks as lossless FLAC.
+# Left out (regenerable) to stay under the 400 MiB single-file transfer limit:
+#   node_modules, renders/masters (CRF-10 intermediates), previews/keyframes, hero/hook GIFs, WAV copies.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p dist
-rm -f dist/*.zip
 NAME=and-erbo-motion-lab
-( cd .. && zip -qr -X "$NAME/dist/$NAME-source.zip" "$NAME" \
-    -x "$NAME/node_modules/*" "$NAME/renders/*" "$NAME/previews/*" "$NAME/dist/*" \
-       "$NAME/integration/website-preview/media/*.mp4" "$NAME/integration/website-preview/media/*.webm" )
-# renders: videos are already compressed, store them (-0) to save time
-# two self-contained archives, each under the 400 MB file-transfer limit
-( cd .. && zip -qr -X -0 "$NAME/dist/$NAME-renders.zip" "$NAME/renders" -x "$NAME/renders/masters/*" )
-( cd .. && zip -qr -X -0 "$NAME/dist/$NAME-previews.zip" "$NAME/previews" )
-for z in dist/*.zip; do
-  unzip -tq "$z"
-  printf '%s  %s files  %s\n' "$(du -h "$z" | cut -f1)" "$(unzip -Z1 "$z" | wc -l)" "$z"
+OUT=dist/$NAME-v1-full.zip
+LIMIT=$((400 * 1024 * 1024))
+mkdir -p dist
+rm -f dist/*.zip dist/SHA256SUMS.txt
+
+# lossless FLAC copies of the soundtracks, verified sample-identical to the WAVs
+for w in assets/audio/*.wav; do
+  f="${w%.wav}.flac"
+  ffmpeg -v error -y -i "$w" -c:a flac -compression_level 12 "$f"
+  [ "$(ffmpeg -v error -i "$w" -f s32le - | sha256sum)" = "$(ffmpeg -v error -i "$f" -f s32le - | sha256sum)" ] \
+    || { echo "FLAC mismatch: $f"; exit 1; }
 done
-( cd dist && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt )
+
+cd ..
+# text, code, fonts, audio: deflate
+zip -qr -X "$NAME/$OUT" "$NAME" \
+  -x "$NAME/node_modules/*" "$NAME/renders/*" "$NAME/previews/*" "$NAME/dist/*" "$NAME/assets/audio/*.wav" \
+     "$NAME/integration/website-preview/media/*.mp4" "$NAME/integration/website-preview/media/*.webm"
+# media is already compressed: store
+zip -qr -X -0 "$NAME/$OUT" "$NAME/renders" \
+  "$NAME/previews/storyboards" "$NAME/previews/contact-sheets" "$NAME/previews/boards" \
+  "$NAME/previews/gifs/logo-animation-study.gif" \
+  -x "$NAME/renders/masters/*"
+cd "$NAME"
+
+unzip -tq "$OUT"
+SIZE=$(stat -c %s "$OUT")
+printf '%s: %.1f MiB, %s files\n' "$OUT" "$(echo "$SIZE/1048576" | bc -l)" "$(unzip -Z1 "$OUT" | grep -vc '/$')"
+[ "$SIZE" -le "$LIMIT" ] || echo "WARNING: archive exceeds 400 MiB transfer limit"
+( cd dist && sha256sum ./*.zip $(ls ./*.pdf 2>/dev/null) > SHA256SUMS.txt && cat SHA256SUMS.txt )

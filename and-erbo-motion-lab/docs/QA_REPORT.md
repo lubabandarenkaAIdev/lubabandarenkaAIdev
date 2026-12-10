@@ -18,7 +18,7 @@ The automated checks were actually run with `scripts/qa.py`. Its raw output is i
 | Loop seam (hero, TikTok) | mean abs diff last→first frame vs. median frame-to-frame step | seam ≤ max(largest normal frame step, 2.5 × median step); a hard cut would be ~10× larger |
 | Stills present & decodable | ffprobe | all covers and posters exist and decode |
 
-The final run reported every video passing and every still present. See
+The final run reported **18/18 videos passing** and **8/8 stills present**. That covers the 14 campaign files plus the 4 Behance motion studies in `renders/behance/studies/`. Test B (typography) is exempt from the freeze check because it ends on a deliberate 2-second typographic hold, verified by eye. See
 `EXPORT_MANIFEST.md` for the exact numbers.
 
 ### Measured results (final run)
@@ -75,6 +75,7 @@ Reviewed items:
 | Behance static holds flagged by freezedetect (5.9–7.4 s, 13.7–16.3 s) | `Drift` slow push on DOM holds; re-rendered | freezedetect pass |
 | Empty dark TikTok beat shot | Replaced with a silk shot | storyboard |
 | WebM mottling at CRF 32 | VP9 CRF 15/16 | stills from encode |
+| Motion studies existed only as CRF-10 intermediates and were missing from the delivery | `encode.py studies`: silent H.264 deliverables in `renders/behance/studies/`, added to QA | QA pass |
 
 Safe zones: Reel and TikTok text was placed inside `SAFE_VERTICAL` (top 250 px, bottom 420 px, left 90 px, right 150 px) and checked on covers and storyboards.
 
@@ -86,3 +87,9 @@ Safe zones: Reel and TikTok text was placed inside `SAFE_VERTICAL` (top 250 px, 
 - **The website preview page was not run in a browser in this session.** The automated browser check was blocked by the environment's permission policy. Open `integration/website-preview/index.html` locally to verify. It was also not tested on the live site, because the site repository was not accessible. The PL copy is a placeholder.
 - **No device testing.** There was no playback check on real phones (iOS Safari autoplay, Instagram/TikTok upload re-compression).
 - Rendering used software WebGL (SwiftShader). Results are deterministic, but a GPU render was not compared.
+
+## 4. Delivery verification
+
+- `scripts/package.sh` converts the soundtracks to FLAC. It decodes WAV and FLAC and compares the samples by SHA-256 (all four identical), builds the single archive and runs `unzip -t`.
+- The archive was also unpacked into an empty folder and compared with the working copy: every file in `renders/` matched by SHA-256, and `src/` and `docs/` matched byte for byte.
+- TypeScript type check (`tsc --noEmit`) passes.

@@ -81,10 +81,10 @@ and.erbo — creative direction, design, motion, code and sound.
 3. Text: Overview + Concept.
 4. Image: `previews/boards/and-erbo-visual-direction-board.png`.
 5. Keyframes 01–03 (`renders/behance/keyframes/`) full width.
-6. Text: Materials & motion. Image: `renders/masters/study-a-material-master.mp4` as GIF or video module.
+6. Text: Materials & motion. Image: `renders/behance/studies/and-erbo-study-a-material.mp4` as a video module.
 7. Image: `previews/boards/and-erbo-brand-palette.png`; then keyframe 04 (typography).
 8. Storyboard: `previews/storyboards/behance-storyboard.jpg`.
-9. Logo animation study (GIF `previews/gifs/logo-animation-study.gif`).
+9. Logo animation study (`renders/behance/studies/and-erbo-logo-animation-study.mp4`, or GIF `previews/gifs/logo-animation-study.gif`).
 10. Keyframes 05–09; formats grid (reel and TikTok covers side by side).
 11. Text: Process & tools.
 12. Closing: showcase poster.

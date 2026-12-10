@@ -34,6 +34,11 @@ SPEC = {
     "portfolio/and-erbo-showcase-master-v1.mp4": dict(w=1920, h=1080, dur=(25, 35), audio=True, lufs=-16),
     "portfolio/and-erbo-showcase-optimized-v1.mp4": dict(w=1920, h=1080, dur=(25, 35), audio=True, lufs=-16, max_mb=20),
     "portfolio/and-erbo-showcase-silent-v1.mp4": dict(w=1920, h=1080, dur=(25, 35), audio=False),
+    # Behance motion studies (4 s tests). Test B ends on a deliberate 2 s typographic hold.
+    "behance/studies/and-erbo-study-a-material.mp4": dict(w=1920, h=1080, dur=(3.9, 4.1), audio=False),
+    "behance/studies/and-erbo-study-b-typography.mp4": dict(w=1920, h=1080, dur=(3.9, 4.1), audio=False, hold_ok=True),
+    "behance/studies/and-erbo-study-c-identity.mp4": dict(w=1920, h=1080, dur=(3.9, 4.1), audio=False),
+    "behance/studies/and-erbo-logo-animation-study.mp4": dict(w=1920, h=1080, dur=(3.9, 4.1), audio=False),
 }
 IMAGES = [
     "website/and-erbo-hero-poster.webp", "website/and-erbo-hero-poster-mobile.webp", "website/and-erbo-hero-poster.jpg",
@@ -101,7 +106,7 @@ def check_video(rel, spec):
         "frames_match_duration": abs(frames - round(dur * 30)) <= 1,
         "audio_as_specified": bool(a) == spec["audio"],
         "no_black_segments": res["black_segments"] == 0,
-        "no_frozen_segments": res["frozen_segments"] == 0,
+        "no_frozen_segments": res["frozen_segments"] == 0 or spec.get("hold_ok", False),
         "decodes": frames > 0,
     }
     if "max_mb" in spec:

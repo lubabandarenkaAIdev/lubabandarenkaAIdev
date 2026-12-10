@@ -21,6 +21,12 @@ R = ROOT / "renders"
 P = ROOT / "previews"
 
 
+def track(name):
+    """soundtrack: the WAV from scripts/audio/synth.py, or the lossless FLAC shipped in the delivery archive"""
+    wav = A / f"{name}.wav"
+    return wav if wav.exists() else A / f"{name}.flac"
+
+
 def run(cmd):
     print("  $", " ".join(str(c) for c in cmd)[:220])
     subprocess.run([str(c) for c in cmd], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -81,7 +87,7 @@ def instagram():
     d = R / "instagram"
     d.mkdir(parents=True, exist_ok=True)
     m = M / "reel-master.mp4"
-    mux(m, A / "reel.wav", d / "and-erbo-instagram-reel-v1.mp4", -14, vcodec=X264_SOCIAL)
+    mux(m, track("reel"), d / "and-erbo-instagram-reel-v1.mp4", -14, vcodec=X264_SOCIAL)
     silent(m, d / "and-erbo-instagram-reel-silent-v1.mp4", vcodec=X264_SOCIAL)
     still(m, 4.0, d / "and-erbo-instagram-cover.webp")  # "Material." chapter
 
@@ -90,12 +96,12 @@ def tiktok():
     d = R / "tiktok"
     d.mkdir(parents=True, exist_ok=True)
     m = M / "tiktok-master.mp4"
-    mux(m, A / "tiktok.wav", d / "and-erbo-tiktok-v1.mp4", -14, vcodec=X264_SOCIAL)
+    mux(m, track("tiktok"), d / "and-erbo-tiktok-v1.mp4", -14, vcodec=X264_SOCIAL)
     silent(m, d / "and-erbo-tiktok-silent-v1.mp4", vcodec=X264_SOCIAL)
     still(m, 0.75, d / "and-erbo-tiktok-cover.webp")  # a.e risen out of silk
     for h in ("a", "b"):
         # hooks reuse the first 3 s of the score; short fade at the cut
-        mux(M / f"tiktok-hook-{h}-master.mp4", A / "tiktok.wav", d / f"and-erbo-tiktok-hook-{h}.mp4", -14,
+        mux(M / f"tiktok-hook-{h}-master.mp4", track("tiktok"), d / f"and-erbo-tiktok-hook-{h}.mp4", -14,
             vcodec=X264_SOCIAL, extra_af="atrim=0:3,afade=t=out:st=2.7:d=0.3")
 
 
@@ -103,7 +109,7 @@ def behance():
     d = R / "behance"
     (d / "keyframes").mkdir(parents=True, exist_ok=True)
     m = M / "behance-master.mp4"
-    mux(m, A / "behance.wav", d / "and-erbo-behance-film-v1.mp4", -16,
+    mux(m, track("behance"), d / "and-erbo-behance-film-v1.mp4", -16,
         vcodec=["-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"], abr="320k")
     still(m, 1.9, d / "and-erbo-behance-cover.webp")
@@ -120,16 +126,26 @@ def portfolio():
     hq = d / ".showcase-hq.mp4"
     run(["ffmpeg", "-y", "-i", m, "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2",
          "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-an", hq])
-    mux(hq, A / "showcase.wav", d / "and-erbo-showcase-master-v1.mp4", -16, abr="320k")
+    mux(hq, track("showcase"), d / "and-erbo-showcase-master-v1.mp4", -16, abr="320k")
     silent(hq, d / "and-erbo-showcase-silent-v1.mp4")
     hq.unlink()
-    mux(m, A / "showcase.wav", d / "and-erbo-showcase-optimized-v1.mp4", -16, abr="160k",
+    mux(m, track("showcase"), d / "and-erbo-showcase-optimized-v1.mp4", -16, abr="160k",
         vcodec=["-c:v", "libx264", "-preset", "veryslow", "-crf", "23", "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"])
     still(m, 28.5, d / "and-erbo-showcase-poster.webp")
 
 
-STEPS = {"website": website, "instagram": instagram, "tiktok": tiktok, "behance": behance, "portfolio": portfolio}
+def studies():
+    """Visual tests A/B/C and the logo animation study, silent, for the Behance case (motion studies)."""
+    d = R / "behance" / "studies"
+    d.mkdir(parents=True, exist_ok=True)
+    for s in ["study-a-material", "study-b-typography", "study-c-identity", "logo-animation-study"]:
+        run(["ffmpeg", "-y", "-i", str(M / f"{s}-master.mp4"), "-c:v", "libx264", "-preset", "slow", "-crf", "20",
+             "-profile:v", "high", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+             "-color_trc", "bt709", "-movflags", "+faststart", "-an", str(d / f"and-erbo-{s}.mp4")])
+
+
+STEPS = {"website": website, "instagram": instagram, "tiktok": tiktok, "behance": behance, "portfolio": portfolio, "studies": studies}
 
 if __name__ == "__main__":
     targets = sys.argv[1:] or ["all"]

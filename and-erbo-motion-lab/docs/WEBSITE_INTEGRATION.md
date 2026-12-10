@@ -5,7 +5,7 @@ was not reachable from the production environment, so the markup below is framew
 into the hero component as-is (as JSX).
 
 Local preview: `integration/website-preview/index.html`. Copy the files from `renders/website/` into
-`integration/website-preview/media/` (the packaging script does this), then serve the folder
+`integration/website-preview/media/` (`cp renders/website/* integration/website-preview/media/`; the archive ships them only once, in `renders/website/`), then serve the folder
 (`npx serve integration/website-preview`) and open it on desktop and phone.
 
 ## Files

@@ -119,10 +119,12 @@ not listened to.** This environment has no audio monitoring, so a listening revi
 
 ## Delivery & storage
 
-- The GitHub repository `lubabandarenkaAIdev/lubabandarenkaAIdev` is **public**. Pushing films (or their soundtracks) there would publish them, and the brief forbids that. So only source code and docs are committed, on branch `claude/and-erbo-motion-lab-s6opgt`. `renders/`, `previews/` and `dist/` are git-ignored.
-- `scripts/package.sh` builds the delivery archives in `dist/` and tests them with `unzip -t`. It also writes `SHA256SUMS.txt`:
-  - `and-erbo-motion-lab-source.zip`: code, docs, fonts, soundtracks (WAV), website preview.
-  - `and-erbo-motion-lab-renders.zip`: all films, covers, posters and keyframes.
-  - `and-erbo-motion-lab-previews.zip`: contact sheets, storyboards, boards and GIFs.
-  - Two separate archives are used because a single renders archive (445 MB) exceeded the 400 MB transfer limit.
-- The archives were handed to the founder directly as files in the session, not via a public URL. To rebuild them from source: `npm ci`, then `scripts/render-all.sh`, `python3 scripts/encode.py all`, `python3 scripts/previews.py`, `python3 scripts/qa.py`.
+- The GitHub repository `lubabandarenkaAIdev/lubabandarenkaAIdev` is **public**. Pushing films or their soundtracks there would publish them, and the brief forbids that. So only source code and docs are committed, on branch `claude/and-erbo-motion-lab-s6opgt`. `renders/`, `previews/`, `dist/` and the audio files are git-ignored.
+- `scripts/package.sh` builds **one** delivery archive, `dist/and-erbo-motion-lab-v1-full.zip`, tests it with `unzip -t` and writes `dist/SHA256SUMS.txt`. The archive holds:
+  - the source code, docs, fonts and website preview;
+  - all films, covers, posters, Behance keyframes and motion studies;
+  - the storyboards, contact sheets, boards and the logo-study GIF;
+  - the soundtracks as lossless FLAC. Decoded samples are bit-identical to the WAV; `encode.py` reads either format.
+- Left out to stay under the 400 MiB file-transfer limit, all regenerable with `python3 scripts/previews.py`: the working preview keyframes (`previews/keyframes`) and the hero/hook GIFs. The CRF-10 intermediates in `renders/masters` are also left out; regenerate them with `scripts/render-all.sh`.
+- The archive and the Russian summary report (`dist/and-erbo-motion-lab-report-ru.pdf`, source `docs/REPORT_RU.md`) were handed to the founder directly as files in the session, not via a public URL.
+- Rebuild from source: `npm ci`, then `scripts/render-all.sh`, `python3 scripts/encode.py all`, `python3 scripts/previews.py`, `python3 scripts/qa.py`, `scripts/package.sh`.

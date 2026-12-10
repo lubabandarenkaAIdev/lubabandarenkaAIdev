@@ -50,11 +50,14 @@ Scrub, play, and change props live.
 python3 scripts/audio/synth.py all      # 1. sound design -> assets/audio/*.wav (about 5 s)
 bash scripts/render-all.sh              # 2. silent masters -> renders/masters/ (about 15 min)
 bash scripts/render-all.sh Reel TikTok  #    …or only selected compositions
-python3 scripts/encode.py all           # 3. deliverables -> renders/{website,instagram,tiktok,behance,portfolio}/
+python3 scripts/encode.py all           # 3. deliverables -> renders/{website,instagram,tiktok,behance,portfolio}/ + behance/studies/
 python3 scripts/previews.py             # 4. contact sheets, storyboards, keyframes, GIFs -> previews/
 node scripts/stills.mjs previews/boards DirectionBoard:60:direction-board PaletteBoard:60:palette-board
 python3 scripts/qa.py                   # 5. technical QA -> reports/qa-results.json + docs/EXPORT_MANIFEST.md
+bash scripts/package.sh                 # 6. one verified delivery archive -> dist/and-erbo-motion-lab-v1-full.zip
 ```
+
+The delivery archive carries the soundtracks as lossless FLAC (`assets/audio/*.flac`); `encode.py` uses them when the WAVs are absent.
 
 A single frame: `npx remotion still src/index.ts Showcase out.png --frame=700`.
 
