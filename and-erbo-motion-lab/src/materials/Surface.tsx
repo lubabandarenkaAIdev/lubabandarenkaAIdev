@@ -29,7 +29,7 @@ type GLState = {
   reliefKey: string | null;
 };
 
-const buildReliefCanvas = (spec: ReliefSpec | undefined, w: number, h: number) => {
+export const buildReliefCanvas = (spec: ReliefSpec | undefined, w: number, h: number) => {
   const out = document.createElement('canvas');
   out.width = w;
   out.height = h;

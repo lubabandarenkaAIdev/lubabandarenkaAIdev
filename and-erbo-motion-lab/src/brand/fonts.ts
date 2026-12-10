@@ -14,6 +14,9 @@ const faces: Array<[string, string, string, string]> = [
 ];
 
 let promise: Promise<void> | null = null;
+let loaded = false;
+/** true once every brand face is loaded (synchronous check) */
+export const fontsLoaded = () => loaded;
 
 export const fontsReady = (): Promise<void> => {
   if (promise) return promise;
@@ -29,6 +32,7 @@ export const fontsReady = (): Promise<void> => {
       });
     }),
   ).then(() => {
+    loaded = true;
     continueRender(handle);
   });
   return promise;

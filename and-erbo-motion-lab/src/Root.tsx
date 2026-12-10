@@ -8,6 +8,10 @@ import { Behance, BEHANCE_FRAMES } from './compositions/Behance';
 import { Showcase, SHOWCASE_FRAMES } from './compositions/Showcase';
 import { DirectionBoard, PaletteBoard } from './compositions/Boards';
 import { LogoStudy, StudyA, StudyB, StudyC, STUDY_FRAMES } from './compositions/Studies';
+import { V2Lab } from './v2/compositions/Lab';
+import { HeroV2, HERO_V2_FRAMES } from './v2/compositions/HeroV2';
+import { ReelV2, REEL_V2_FRAMES } from './v2/compositions/ReelV2';
+import { TikTokV2, TIKTOK_V2_FRAMES } from './v2/compositions/TikTokV2';
 
 export const Root: React.FC = () => (
   <>
@@ -36,6 +40,15 @@ export const Root: React.FC = () => (
       <Composition id="PaletteBoard" component={PaletteBoard} durationInFrames={120} fps={FPS} {...FORMATS.landscape} />
       <Composition id="DirectionBoard" component={DirectionBoard} durationInFrames={120} fps={FPS} {...FORMATS.landscape} />
       <Composition id="LogoStudy" component={LogoStudy} durationInFrames={STUDY_FRAMES} fps={FPS} {...FORMATS.landscape} />
+    </Folder>
+    <Folder name="V2">
+      <Composition id="V2-HeroDesktop" component={HeroV2} durationInFrames={HERO_V2_FRAMES} fps={FPS} {...FORMATS.landscape} />
+      <Composition id="V2-HeroMobile" component={HeroV2} durationInFrames={HERO_V2_FRAMES} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-Reel" component={ReelV2} durationInFrames={REEL_V2_FRAMES} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-TikTok" component={TikTokV2} defaultProps={{ hook: 'a' as const }} durationInFrames={TIKTOK_V2_FRAMES} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-TikTokHookA" component={TikTokV2} defaultProps={{ hook: 'a' as const }} durationInFrames={90} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-TikTokHookB" component={TikTokV2} defaultProps={{ hook: 'b' as const }} durationInFrames={90} fps={FPS} {...FORMATS.vertical} />
+      <Composition id="V2-Lab" component={V2Lab} durationInFrames={210} fps={FPS} {...FORMATS.landscape} />
     </Folder>
   </>
 );
