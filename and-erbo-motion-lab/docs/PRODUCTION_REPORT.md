@@ -125,4 +125,4 @@ not listened to.** This environment has no audio monitoring, so a listening revi
   - `and-erbo-motion-lab-renders.zip`: all films, covers, posters and keyframes.
   - `and-erbo-motion-lab-previews.zip`: contact sheets, storyboards, boards and GIFs.
   - Two separate archives are used because a single renders archive (445 MB) exceeded the 400 MB transfer limit.
-- The archives were handed to the founder directly as files in the session, not via a public URL. A push to GitHub failed with 403: Claude has no GitHub access to the repository. The commits exist only locally until access is restored. To rebuild them from source: `npm ci`, then `scripts/render-all.sh`, `python3 scripts/encode.py all`, `python3 scripts/previews.py`, `python3 scripts/qa.py`.
+- The archives were handed to the founder directly as files in the session, not via a public URL. To rebuild them from source: `npm ci`, then `scripts/render-all.sh`, `python3 scripts/encode.py all`, `python3 scripts/previews.py`, `python3 scripts/qa.py`.
