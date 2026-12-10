@@ -10,10 +10,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from encode import M, X264_SOCIAL, mux, run, silent, still, track  # noqa: E402
+from encode import M, X264_SOCIAL as _X264, mux, run, silent, still, track  # noqa: E402
+
+# V2 frames carry fine film grain; CRF 19 keeps them clean at roughly V1 file sizes (platforms re-encode on upload anyway)
+X264_SOCIAL = [("19" if a == "17" else a) for a in _X264]
 
 R = Path(__file__).resolve().parents[1] / "renders" / "v2"
-FILM = ["-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-pix_fmt", "yuv420p",
+FILM = ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 # website budgets (brief): desktop 3–5 MB, mobile 2–3 MB
 WEB = {"desktop": (22, 29), "mobile": (24, 30)}

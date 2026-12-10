@@ -92,3 +92,21 @@ The original and.erbo monogram file was **not available** in the production envi
 1. Put the SVG at `public/brand/monogram.svg` (and, if relevant, `wordmark.svg`).
 2. In `src/brand/brand.config.ts` set `logoFile: 'brand/monogram.svg'` and `logoIsProvisional: false`.
 3. Re-render (`render-all.sh`, `encode.py`). For the embossed or risen-from-silk versions, see `docs/PRODUCTION_REPORT.md` → "Logo swap".
+
+## V2 — Visual Detail & Motion Complexity
+
+V2 re-builds the same eight prototypes on a physically lit 3D stage (Three.js / React Three Fiber inside Remotion):
+
+- silk, paper, lacquer and plaster materials;
+- moving light and arcade shadows;
+- extruded type and a cinematic camera with depth of field;
+- material transitions: a silk veil, the camera passing through a letter, a light-streak border, paper opening into digital space.
+
+V1 is unchanged.
+
+- Code: `src/v2/` (Remotion Studio folder "V2").
+- Deliverables: `renders/v2/`.
+- Review boards: `previews/v2/`.
+- How it works and how to rebuild: `docs/V2_CREATIVE_TECHNICAL.md`.
+- Report (RU): `docs/REPORT_V2_RU.md`.
+- Measured QA: `docs/EXPORT_MANIFEST_V2.md`.
