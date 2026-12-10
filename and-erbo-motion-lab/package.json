@@ -1,0 +1,29 @@
+{
+  "name": "and-erbo-motion-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "and.erbo Motion Lab — programmable motion production engine (Remotion + GLSL)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:all": "bash scripts/render-all.sh",
+    "audio": "python3 scripts/audio/synth.py",
+    "qa": "python3 scripts/qa.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/bodoni-moda": "5.3.1",
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/inter": "5.3.1",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}

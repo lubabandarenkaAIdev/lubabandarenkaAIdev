@@ -1,0 +1,27 @@
+{
+  "id": "reel",
+  "fps": 30,
+  "duration": 540,
+  "bpm": 90,
+  "scenes": {
+    "hook": [0, 54],
+    "material": [54, 150],
+    "form": [150, 264],
+    "expression": [264, 380],
+    "identity": [380, 540]
+  },
+  "cues": [
+    { "f": 0, "type": "swell", "dur": 54, "note": "lacquer hook — low swell from first frame" },
+    { "f": 54, "type": "cut", "note": "cut to silk" },
+    { "f": 56, "type": "fabric", "dur": 60 },
+    { "f": 150, "type": "cut" },
+    { "f": 154, "type": "paper", "dur": 50 },
+    { "f": 264, "type": "cut" },
+    { "f": 292, "type": "tick" },
+    { "f": 320, "type": "tick" },
+    { "f": 348, "type": "tick" },
+    { "f": 380, "type": "sweep", "dur": 40 },
+    { "f": 394, "type": "press", "note": "letterpress impact" },
+    { "f": 394, "type": "resolve", "dur": 146 }
+  ]
+}
