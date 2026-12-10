@@ -158,7 +158,7 @@ export const TikTokV2: React.FC<{ hook: 'a' | 'b' }> = ({ hook }) => {
     scene = <Paper k={L('identity')} press={[0, 14]} />;
   } else {
     // loop: silk returns across the lens and settles on the frame-0 image
-    scene = <Veil f={f} at={420} dur={30} w={W} h={H} vertical side={-1} from={<Paper k={L('identity')} press={[0, 14]} />} to={<LoopSilk k={0} />} />;
+    scene = <Veil f={f} at={418} dur={28} w={W} h={H} vertical side={-1} from={<Paper k={L('identity')} press={[0, 14]} />} to={<LoopSilk k={f - 450} />} />;
   }
 
   const onIvory = (f >= 270 && f < 302) || (f >= 180 && f < 195);
