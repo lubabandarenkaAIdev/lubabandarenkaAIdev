@@ -1,8 +1,13 @@
 """
 V3 realism benchmark — Test 01: Photorealistic Silk.
-Burgundy silk charmeuse falls in slow motion over a honed-stone plinth in a warm studio cove, settles under its own
+Burgundy silk charmeuse falls in slow motion over a travertine plinth in a warm studio cove, settles under its own
 weight (cloth simulation: mass, tension, bending, air drag, self-collision) and keeps breathing in a faint draught.
-Camera: 85 mm on full frame, f/2.8, slow push-in on a spline with a rack from the falling edge to the settled folds.
+Camera: 65 mm on full frame, f/3.2, slow push-in on a spline with a rack from the falling edge to the settled folds.
+
+Two stages (see lib.staged): the cloth bake is cached once in v3/scenes; look changes re-render without re-baking.
+  python test01_silk.py -- --still 120 --res 1280x720        # look iteration
+  python test01_silk.py -- --res 1280x720 --samples 64       # motion preview
+  blender -b -P test01_silk.py -- --gpu                      # full quality on a local GPU
 """
 import math
 import sys
@@ -13,52 +18,41 @@ import bpy  # noqa: E402
 import lib  # noqa: E402
 
 A = lib.args()
-FPS = int(A["fps"] or 30)
-SECONDS = 6
-F = SECONDS * FPS
-res = tuple(int(x) for x in A["res"].split("x")) if A["res"] else (1920, 1080)
-s = lib.reset(fps=FPS, frames=F, res=res)
-lib.render_setup(samples=int(A["samples"] or 160), preview=A["preview"], gpu=A["gpu"])
-lib.world("studio", strength=0.25, rotation=math.radians(40))
 
-cove = lib.cyclorama(material=lib.plaster("ivory", tone=0.12, name="cove_plaster"), radius=2.6)
-plinth = lib.superellipse_plinth("Plinth", 0.34, 0.26, 0.62, n=4.5, bevel=0.03, material=lib.stone("polished", "ivory"))
-lib.collider(plinth, friction=8)
-floor_c = lib.collider(cove, friction=10)
 
-silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.25), rot=(math.radians(4), math.radians(-6), math.radians(18)),
-                       material=lib.silk("burgundy", weave_scale=1400), kind="silk", frames=(1, F))
-silk.modifiers["Cloth"].settings.time_scale = 0.42     # slow-motion fall (as if shot at ~70 fps)
-# a faint draught for secondary motion after the drape settles
-bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))
-tb = bpy.context.object
-tb.field.strength = 1.4
-tb.field.size = 0.6
-tb.field.flow = 0.5
+def sim(s):
+    F = s.frame_end
+    cove = lib.cyclorama(radius=2.6)
+    cove.name = "Cove"
+    lib.collider(cove, friction=10)
+    plinth = lib.superellipse_plinth("Plinth", 0.34, 0.26, 0.62, n=4.5, bevel=0.03)
+    lib.collider(plinth, friction=8)
+    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.25),
+                           rot=(math.radians(4), math.radians(-6), math.radians(18)), kind="silk", frames=(1, F))
+    silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
+    bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
+    tb = bpy.context.object
+    tb.field.strength, tb.field.size, tb.field.flow = 1.4, 0.6, 0.5
 
-lib.studio(key=(-2.4, -2.0, 2.7), target=(0, 0, 0.55), key_power=520, fill_power=90, rim_power=420, rim=(1.9, 2.4, 1.9))
 
-tgt = lib.empty("Focus", (0.0, 0.0, 0.62))
-cam = lib.camera((0, -4.6, 1.25), focal=85, fstop=2.8)
-cam.data.dof.focus_object = tgt
-lib.follow_path(cam, [(-0.55, -4.9, 1.45), (-0.25, -4.35, 1.22), (0.12, -3.85, 1.05), (0.28, -3.55, 0.98)], (1, F), target=lib.empty("Aim", (0.02, 0.0, 0.58)))
-# rack focus: falling top edge -> settled folds on the plinth top
-tgt.location = (0.05, -0.05, 1.0)
-tgt.keyframe_insert("location", frame=1)
-tgt.location = (0.0, -0.18, 0.6)
-tgt.keyframe_insert("location", frame=int(F * 0.55))
+def look(s):
+    F = s.frame_end
+    O = bpy.data.objects
+    lib.world("studio", strength=0.12, rotation=math.radians(40))
+    O["Cove"].data.materials.append(lib.plaster("ivory", tone=0.3, name="cove_plaster"))
+    O["Plinth"].data.materials.append(lib.stone("matte", "#DCD3C4", name="travertine"))
+    O["Silk"].data.materials.append(lib.silk("burgundy", weave_scale=1400))
+    # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
+    lib.studio(key=(-2.9, -0.7, 2.3), target=(0, 0, 0.5), key_power=420, fill_power=45, rim_power=320,
+               rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4))
+    tgt = lib.empty("Focus", (0.05, -0.05, 1.0))
+    cam = lib.camera((0, -4.6, 1.25), focal=65, fstop=3.2)
+    cam.data.dof.focus_object = tgt
+    lib.follow_path(cam, [(-0.8, -4.9, 1.25), (-0.45, -4.45, 1.12), (0.0, -4.05, 1.0), (0.3, -3.75, 0.94)], (1, F),
+                    target=lib.empty("Aim", (0.02, 0.0, 0.46)))
+    tgt.keyframe_insert("location", frame=1)
+    tgt.location = (0.0, -0.18, 0.55)
+    tgt.keyframe_insert("location", frame=int(F * 0.55))
 
-out = A["out"] or str(lib.ROOT / "renders" / "v3" / "tests" / "test01_silk" / "f_")
-lib.output(out)
-print("baking cloth…", flush=True)
-lib.bake_cloth()
-if A["still"]:
-    lib.render(int(A["still"]))
-elif A["frames"]:
-    a, b = (int(x) for x in A["frames"].split("-"))
-    s.frame_start, s.frame_end = a, b
-    lib.render()
-else:
-    lib.render()
-if "--save" in sys.argv:
-    bpy.ops.wm.save_as_mainfile(filepath=str(lib.ROOT / "v3" / "scenes" / "test01_silk.blend"))
+
+lib.staged("test01_silk", sim, look, A, fps=int(A["fps"] or 30), seconds=6, samples=160)

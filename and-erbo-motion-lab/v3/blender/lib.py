@@ -18,6 +18,7 @@ import os
 import sys
 from pathlib import Path
 
+import time
 import bpy
 from mathutils import Vector
 
@@ -49,13 +50,14 @@ def mix(c1, c2, t):
 # ───────────────────────────────────────────────────────────── arguments ──
 def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    o = {"out": None, "preview": False, "gpu": False, "frames": None, "still": None, "samples": None, "res": None, "fps": None}
+    o = {"out": None, "preview": False, "gpu": False, "frames": None, "still": None, "samples": None, "res": None, "fps": None,
+         "rebuild": False, "save": False, "standard": False, "exposure": None}
     i = 0
     while i < len(a):
         k = a[i]
-        if k in ("--preview", "--gpu"):
+        if k in ("--preview", "--gpu", "--rebuild", "--save", "--standard"):
             o[k[2:]] = True
-        elif k in ("--out", "--frames", "--still", "--samples", "--res", "--fps"):
+        elif k in ("--out", "--frames", "--still", "--samples", "--res", "--fps", "--exposure"):
             o[k[2:]] = a[i + 1]
             i += 1
         i += 1
@@ -434,12 +436,40 @@ class N:
         self.t.links.new(a, b)
 
 
+_INTO = []      # when set, material builders add their BSDF into this material instead of creating a new one
+
+
 def _mat(name):
+    if _INTO:
+        m = _INTO[0]
+        g = N(m)
+        p = g.add("ShaderNodeBsdfPrincipled")
+        _INTO.append(p)
+        return m, g, p
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     g = N(m)
     p = g.n["Principled BSDF"]
     return m, g, p
+
+
+def blend_materials(name, build_a, build_b):
+    """two physically different BSDFs in one material (e.g. silk → lacquer); returns (material, node-helper,
+    mix node) — the caller wires the mix factor (a moving front, a mask, a texture)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    g = N(m)
+    g.n.remove(g.n["Principled BSDF"])
+    _INTO[:] = [m]
+    build_a()
+    build_b()
+    pa, pb = _INTO[1], _INTO[2]
+    _INTO.clear()
+    mx = g.add("ShaderNodeMixShader")
+    g.link(pa.outputs[0], mx.inputs[1])
+    g.link(pb.outputs[0], mx.inputs[2])
+    g.link(mx.outputs[0], g.n["Material Output"].inputs["Surface"])
+    return m, g, mx
 
 
 def _coord(g, kind="Object"):
@@ -470,12 +500,14 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     """Silk charmeuse: tinted sheen, anisotropic highlight along the warp, fine woven micro-normal, slubs, thickness via solidify."""
     m, g, p = _mat(name)
     p.inputs["Base Color"].default_value = col(color)
-    p.inputs["Roughness"].default_value = 0.34
-    p.inputs["Specular IOR Level"].default_value = 0.55
-    p.inputs["Anisotropic"].default_value = 0.75
-    p.inputs["Sheen Weight"].default_value = 0.85
-    p.inputs["Sheen Roughness"].default_value = 0.32
-    p.inputs["Sheen Tint"].default_value = mix(color, "#F1C9C0", 0.55)
+    # deep body colour + a bright, narrow anisotropic highlight is what reads as silk; a strong pale sheen
+    # washes burgundy out to salmon (seen in benchmark 1a), so sheen stays low and tinted toward the dye itself
+    p.inputs["Roughness"].default_value = 0.26
+    p.inputs["Specular IOR Level"].default_value = 0.7
+    p.inputs["Anisotropic"].default_value = 0.8
+    p.inputs["Sheen Weight"].default_value = 0.3
+    p.inputs["Sheen Roughness"].default_value = 0.35
+    p.inputs["Sheen Tint"].default_value = mix(color, "#B5706B", 0.4)
     p.inputs["Subsurface Weight"].default_value = 0.06
     p.inputs["Subsurface Radius"].default_value = (0.9, 0.2, 0.12)
     p.inputs["Subsurface Scale"].default_value = 0.004
@@ -498,7 +530,7 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     g.link(a.outputs[0], b.inputs[0])
     g.link(slub.outputs["Fac"], b.inputs[2])
     g.link(_bump(g, b.outputs[0], 0.18, 0.0004), p.inputs["Normal"])
-    _rough_var(g, p, 0.34, 0.06, 4.0, "UV")
+    _rough_var(g, p, 0.26, 0.05, 4.0, "UV")
     return m
 
 
@@ -754,3 +786,183 @@ def render(still_frame=None):
         bpy.ops.render.render(write_still=True)
     else:
         bpy.ops.render.render(animation=True)
+
+
+# ──────────────────────────────────────────────── two-stage production ──
+def _tag_new(before):
+    for o in bpy.data.objects:
+        if o.name not in before:
+            o["v3_look"] = 1
+
+
+def clear_look():
+    """remove everything a look() pass created (lights, cameras, cards, empties, paths) and all material slots"""
+    for o in list(bpy.data.objects):
+        if o.get("v3_look"):
+            bpy.data.objects.remove(o, do_unlink=True)
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVE", "FONT"):
+            o.data.materials.clear()
+
+
+def staged(name, sim, look, A, fps=30, seconds=6, res=(1920, 1080), samples=128, still_default=None):
+    """Stage 1 (sim): geometry + simulation, baked to a disk cache next to v3/scenes/<name>.blend — done once.
+    Stage 2 (look): materials, world, lights, camera — rebuilt on every run, so the look can be iterated without
+    re-baking. --rebuild forces stage 1. The saved .blend contains both stages, ready for a local GPU render."""
+    blend = ROOT / "v3" / "scenes" / f"{name}.blend"
+    blend.parent.mkdir(parents=True, exist_ok=True)
+    if blend.exists() and not A["rebuild"]:
+        bpy.ops.wm.open_mainfile(filepath=str(blend))
+        clear_look()
+        s = bpy.context.scene
+        print(f"[staged] reopened {blend.name} (bake reused)", flush=True)
+    else:
+        s = reset(fps=fps, frames=seconds * fps, res=res)
+        sim(s)
+        has_cloth = any(md.type == "CLOTH" for o in s.objects for md in o.modifiers)
+        for o in s.objects:
+            for md in o.modifiers:
+                if md.type == "CLOTH":
+                    md.point_cache.use_disk_cache = True
+                    md.point_cache.name = f"{name}_{o.name}"
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+        if has_cloth:
+            t = time.time()
+            bake_cloth()
+            print(f"[staged] bake {time.time() - t:.0f}s", flush=True)
+        bpy.ops.wm.save_mainfile()
+    if A["res"]:
+        s.render.resolution_x, s.render.resolution_y = (int(x) for x in A["res"].split("x"))
+    render_setup(samples=int(A["samples"] or samples), preview=A["preview"], gpu=A["gpu"])
+    if A["standard"]:
+        s.view_settings.view_transform = "Standard"
+        s.view_settings.look = "None"
+    if A["exposure"]:
+        s.view_settings.exposure = float(A["exposure"])
+    before = {o.name for o in bpy.data.objects}
+    look(s)
+    _tag_new(before)
+    bpy.ops.wm.save_mainfile()
+    out = A["out"] or str(ROOT / "renders" / "v3" / "tests" / name / "f_")
+    output(out)
+    t = time.time()
+    if A["still"] or still_default:
+        render(int(A["still"] or still_default))
+    else:
+        if A["frames"]:
+            a, b = (int(x) for x in A["frames"].split("-"))
+            s.frame_start, s.frame_end = a, b
+        render()
+    print(f"[staged] render {time.time() - t:.0f}s", flush=True)
+    return s
+
+
+# ─────────────────────────────────────────────────── sculptural helpers ──
+def catmull(pts, n=10):
+    """Catmull-Rom through 2D control points → a smooth profile with continuous tangents"""
+    out = []
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in range(2)))
+    out.append(tuple(pts[-1]))
+    return out
+
+
+def lathe(name, profile, wall=0.006, loc=(0, 0, 0), material=None, steps=128):
+    """turned object (vessel, bowl, column) from an (r, z) profile: smooth spline, real wall thickness, open rim"""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    vs = [bm.verts.new((r, 0, z)) for r, z in catmull(profile)]
+    for i in range(len(vs) - 1):
+        bm.edges.new((vs[i], vs[i + 1]))
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    sc = o.modifiers.new("Lathe", "SCREW")
+    sc.axis, sc.steps, sc.render_steps = "Z", steps, steps
+    sc.use_merge_vertices = True
+    sc.use_smooth_shade = True
+    if wall:
+        so = o.modifiers.new("Wall", "SOLIDIFY")
+        so.thickness, so.offset = wall, 1.0
+    sub = o.modifiers.new("sub", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    o.location = loc
+    if material:
+        me.materials.append(material)
+    return o
+
+
+def rounded_box(name, size, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.004, material=None):
+    """a box with real bevelled edges (cards, books, slabs) — no knife-sharp CG corners"""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.name = name
+    o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    b = o.modifiers.new("bevel", "BEVEL")
+    b.width, b.segments = bevel, 4
+    b.limit_method = "NONE"
+    o.modifiers.new("wn", "WEIGHTED_NORMAL")
+    if material:
+        o.data.materials.append(material)
+    return o
+
+
+# ───────────────────────────────────────────────────────── curves ──
+def nurbs(name, pts, order=5, profile=None, bevel=None, mat=None, resolution=64, closed=False, tilts=None):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.resolution_u = resolution
+    cu.render_resolution_u = resolution
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(pts) - 1)
+    for i, (p, xyz) in enumerate(zip(sp.points, pts)):
+        p.co = (*xyz, 1.0)
+        if tilts:
+            p.tilt = tilts[i]
+    sp.order_u = min(order, len(pts))
+    sp.use_endpoint_u = not closed
+    sp.use_cyclic_u = closed
+    sp.use_smooth = True
+    if profile is not None:
+        cu.bevel_mode = "OBJECT"
+        cu.bevel_object = profile
+        cu.use_fill_caps = True
+    elif bevel:
+        cu.bevel_depth = bevel
+        cu.bevel_resolution = 8
+        cu.use_fill_caps = True
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(o)
+    if mat:
+        cu.materials.append(mat)
+    return o
+
+
+def profile_rounded_rect(name, w, h, r):
+    """closed 2D profile: rounded rectangle (superellipse corners) — gives swept forms a crafted, bevelled edge"""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "2D"
+    sp = cu.splines.new("POLY")
+    pts = []
+    n = 12
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a), 0))
+    sp.points.add(len(pts) - 1)
+    for p, xyz in zip(sp.points, pts):
+        p.co = (*xyz, 1)
+    sp.use_cyclic_u = True
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(o)
+    o.hide_render = True
+    o.hide_viewport = True
+    return o
