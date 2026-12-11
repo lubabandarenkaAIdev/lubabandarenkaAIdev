@@ -44,7 +44,7 @@ def look(s):
     # around brand burgundy #610C0D, travertine ≈ 190/255; the warm-grey seamless keeps the floor out of clipping
     s.view_settings.exposure = -1.8
     O["Cove"].data.materials.append(lib.plaster("#CFC6B8", tone=0.25, name="cove_plaster"))
-    O["Plinth"].data.materials.append(lib.stone("matte", "#DCD3C4", name="travertine"))
+    O["Plinth"].data.materials.append(lib.stone("matte", "#C9BCAA", name="travertine"))
     O["Silk"].data.materials.append(lib.silk("burgundy", weave_scale=1400))
     # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
     lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=240, fill_power=35, rim_power=300,
