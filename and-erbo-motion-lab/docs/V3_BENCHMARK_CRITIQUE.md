@@ -98,3 +98,15 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   3. Colour reads bright red rather than and.erbo burgundy.
 - Changes for r2 (needs `REBUILD=1`): the cloth sim pre-rolls 48 frames, so frame 1 opens as the silk touches the plinth; silk roughness 0.31 → 0.37 and specular 0.6 → 0.5 in the shared material; test01 dye #4E0A0C.
 - Verdict: NOT YET — physics passes, but look and opening fail the "would this pass as filmed" check. Re-render r2 queued after the chain.
+
+## 05 Cinematic Transition — motion r1
+
+- 210 frames (7 s), 960×540, 32 spp, 30 fps; render 5734 s (≈27 s/frame, CPU).
+- Temporal check: mean step 2.23, max 4.63 (frame 158) — high because the camera travels the whole length of the band; jitter median 0.040 / p95 0.110, no denoiser flicker.
+- What works: the camera follows one continuous band from the floor up into the arch — a transition carried by form and movement, with no fade; the lacquer→velvet front is legible as the highlights die and the surface turns dark and matte; the plaster arch has weight and contact shadows.
+- Weak points:
+  1. The band's far end turns down in a hairpin beside the arch leg and reads as a kink or crease in frames ~40–100 — the most CG moment of the shot.
+  2. The lacquer half reads bright red, not burgundy (same issue as silk at this exposure).
+  3. The frosted pane in the foreground is hardly visible; the planned "wipe" does not register.
+- Changes for r2 (needs `REBUILD=1`): the last control points are spread out so the end bends in a long curve, not a hairpin; lacquer dye #4E0A0C. The pane is left for the main films: it needs a stronger frosting or a backlight to register.
+- Verdict: NOT YET — the idea and movement pass; the kink and colour must be fixed before it can count as filmed.

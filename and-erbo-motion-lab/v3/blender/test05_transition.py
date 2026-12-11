@@ -27,8 +27,8 @@ def sim(s):
     cove.location = (0, 3.2, 0)
     prof = lib.profile_rounded_rect("BandProfile", 0.42, 0.012, 0.005)
     pts = [(-3.2, -0.6, 0.02), (-2.4, -0.45, 0.03), (-1.6, -0.1, 0.25), (-0.8, 0.25, 0.75), (0.0, 0.35, 1.05),
-           (0.8, 0.5, 0.95), (1.5, 0.85, 0.55), (2.1, 1.35, 0.6), (2.45, 1.9, 1.3), (2.75, 2.35, 1.75), (3.05, 2.6, 1.3),
-           (3.15, 2.7, 0.6), (3.2, 2.75, 0.0)]
+           (0.8, 0.5, 0.95), (1.5, 0.85, 0.55), (2.1, 1.35, 0.6), (2.45, 1.9, 1.3), (2.75, 2.35, 1.75), (3.1, 2.6, 1.4),
+           (3.4, 2.85, 0.75), (3.65, 3.0, 0.0)]
     tilts = [0, 0.1, 0.5, 1.1, 1.6, 1.9, 1.7, 1.2, 0.6, 0.2, 0.0, 0.0, 0.0]
     band = lib.nurbs("Band", pts, order=5, profile=prof, resolution=128, tilts=tilts)
     band.data.twist_mode = "MINIMUM"
@@ -63,7 +63,7 @@ def sim(s):
 
 def morph_material(front):
     """velvet (ahead of the front) ↔ lacquer (behind it): a soft, slightly wavy front in the empty's space"""
-    m, g, mx = lib.blend_materials("band_morph", lambda: lib.lacquer("burgundy"), lambda: lib.velvet("burgundy"))
+    m, g, mx = lib.blend_materials("band_morph", lambda: lib.lacquer("#4E0A0C"), lambda: lib.velvet("burgundy"))
     tc = g.add("ShaderNodeTexCoord", _object=front)
     sep = g.add("ShaderNodeSeparateXYZ")
     g.link(tc.outputs["Object"], sep.inputs["Vector"])
