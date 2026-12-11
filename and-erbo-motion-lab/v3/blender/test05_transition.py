@@ -90,7 +90,7 @@ def look(s):
     O["Band"].data.materials.append(morph_material(O["MorphFront"]))
     O["Niche"].data.materials.append(lib.stone("matte", "#E2D9CA", name="niche_stone"))
     O["Pane"].data.materials.append(lib.glass("pane_frosted", rough=0.12))
-    lib.studio(key=(-3.0, -2.6, 3.4), target=(0.3, 0.6, 0.8), key_power=650, fill_power=60, rim_power=420,
+    lib.studio(key=(-3.0, -2.6, 3.4), target=(0.3, 0.6, 0.8), key_power=360, fill_power=45, rim_power=360,
                rim=(3.4, 4.2, 2.8), key_size=(3.0, 2.0))
     aim = lib.empty("Aim", (-2.0, -0.3, 0.2))
     for f, loc in ((1, (-2.0, -0.3, 0.2)), (int(F * 0.45), (0.2, 0.4, 0.9)), (F, (3.0, 2.6, 1.0))):

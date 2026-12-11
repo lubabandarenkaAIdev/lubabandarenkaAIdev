@@ -637,7 +637,8 @@ def stone(kind="polished", color="ivory", name=None):
     g.link(co, vein.inputs["Vector"])
     ramp = g.add("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = mix(color, "taupe", 0.16)   # soft clouded veins, never crack-like lines
+    # soft clouded veins, never crack-like lines; matte stone (travertine/limestone) is nearly vein-free
+    ramp.color_ramp.elements[0].color = mix(color, "taupe", 0.16 if kind == "polished" else 0.06)
     ramp.color_ramp.elements[1].position = 0.22
     ramp.color_ramp.elements[1].color = base
     g.link(vein.outputs["Fac"], ramp.inputs["Fac"])
