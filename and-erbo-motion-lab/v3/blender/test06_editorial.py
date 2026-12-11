@@ -2,7 +2,7 @@
 V3 realism benchmark — Test 06: Editorial Reality.
 A magazine-page still life on a honed stone table by a window: an open cotton-paper booklet ("The Art of Becoming",
 Project 001 — real page-stack thickness and spine curvature, letterpress-dark type that sits in the paper), a glass of
-water (refraction + caustics on the stone), a glazed burgundy cup, and a fold of silk slipping under the book.
+glass tumbler (refraction + caustics on the stone), a glazed burgundy cup, and a fold of silk slipping under the book.
 Window light from the left, low bounce; 85 mm, f/2.8, slow lateral dolly with a rack from the glass to the title.
 All copy is real brand copy (no placeholder numbers, no technical labels).
 """
@@ -75,31 +75,19 @@ def sim(s):
     so.thickness, so.offset = 0.009, -1.0
     bk.location = (0.02, 0.12, 0.009)
     bk.rotation_euler = (0, 0, math.radians(-7))
-    # silk fold under the book: procedural drape (soft travelling folds, decaying away from the book)
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=260, y_subdivisions=160, size=1)
-    sk = bpy.context.object
-    sk.name = "Scarf"
-    sk.scale = (0.7, 0.42, 1)
-    bpy.ops.object.transform_apply(scale=True)
-    for v in sk.data.vertices:
-        x, y = v.co.x, v.co.y
-        env = math.exp(-(y / 0.15) ** 2)
-        ridge = (0.5 + 0.5 * math.sin(x * 17 + 2.4 * math.sin(y * 6.5))) ** 2
-        fold = 0.022 * ridge * env + 0.004 * math.sin(x * 41 + y * 13) * env
-        v.co.z = fold + 0.0008
-    for p in sk.data.polygons:
-        p.use_smooth = True
-    sk.modifiers.new("Thick", "SOLIDIFY").thickness = 0.0008
-    lib.smooth(sk, levels=1)
-    sk.location = (-0.52, 0.1, 0.0)
-    sk.rotation_euler = (0, 0, math.radians(22))
-    # glass of water and a cup: turned profiles
+    lib.collider(tbl, friction=25)
+    lib.collider(bk, friction=15)
+    # silk scarf: a real cloth simulation, dropped at an angle across the book's edge; rest length 10 % longer than
+    # the sheet (shrink -0.1) so it buckles into soft folds where friction holds it. Baked from frame -150, so it is
+    # already settled — and still breathing slightly — when the shot starts.
+    sk = lib.cloth_sheet("Scarf", size=(0.55, 0.36), cuts=80, loc=(-0.3, 0.12, 0.16),
+                         rot=(math.radians(28), math.radians(-12), math.radians(24)), kind="silk", frames=(-150, s.frame_end))
+    sk.modifiers["Cloth"].settings.shrink_min = -0.1
+    # a glass and a cup: turned profiles
     lib.lathe("Glass", [(0.0, 0.0), (0.03, 0.0), (0.034, 0.004), (0.036, 0.06), (0.038, 0.11), (0.039, 0.12)],
               wall=0.0025, loc=(-0.2, -0.17, 0.0))
-    lib.lathe("Water", [(0.0, 0.004), (0.0325, 0.004), (0.0345, 0.05), (0.0352, 0.075), (0.0, 0.075)], wall=0,
-              loc=(-0.2, -0.17, 0.0))
     lib.lathe("Cup", [(0.0, 0.0), (0.024, 0.0), (0.03, 0.006), (0.042, 0.03), (0.047, 0.052), (0.048, 0.058)],
-              wall=0.003, loc=(0.19, -0.16, 0.0))
+              wall=0.003, loc=(0.15, -0.1, 0.0))
 
 
 def look(s):
@@ -111,9 +99,6 @@ def look(s):
     O["Wall"].data.materials.append(lib.plaster("#E4DCCE", tone=0.3, name="wall_plaster"))
     O["Scarf"].data.materials.append(lib.silk("burgundy", weave_scale=1800, name="scarf_silk"))
     O["Glass"].data.materials.append(lib.glass("tumbler", rough=0.0))
-    wm = lib.glass("water", rough=0.0, tint="#E8F0F0", tint_amount=0.05)
-    wm.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = 1.333
-    O["Water"].data.materials.append(wm)
     O["Cup"].data.materials.append(lib.ceramic("#5A1416", name="cup_glaze"))
     # printed spread: cotton paper + ink plate (ink is darker, slightly smoother, and sits in the felt)
     pm = lib.paper("ivory", name="book_paper", fibre=0.8)
@@ -129,7 +114,10 @@ def look(s):
     uv = g.add("ShaderNodeTexCoord")
     g.link(uv.outputs["UV"], img.inputs["Vector"])
     mixc = g.add("ShaderNodeMix", _data_type="RGBA")
-    g.link(img.outputs["Color"], mixc.inputs["Factor"])
+    dense = g.add("ShaderNodeMath", _operation="MULTIPLY", _use_clamp=True)
+    dense.inputs[1].default_value = 2.0
+    g.link(img.outputs["Color"], dense.inputs[0])
+    g.link(dense.outputs[0], mixc.inputs["Factor"])
     g.link(src, mixc.inputs["A"])
     mixc.inputs["B"].default_value = lib.mix("black", "wine", 0.25)
     g.link(mixc.outputs["Result"], p.inputs["Base Color"])
@@ -150,7 +138,7 @@ def look(s):
     cam.data.dof.focus_object = focus
     lib.follow_path(cam, [(-0.42, -1.05, 0.52), (-0.2, -1.1, 0.55), (0.05, -1.08, 0.58), (0.22, -1.0, 0.6)], (1, F),
                     target=lib.empty("Aim", (-0.02, 0.02, 0.02)))
-    s.cycles.caustics_refractive = True        # justified here: light through water onto stone
+    s.cycles.caustics_refractive = True        # justified here: window light through the glass onto stone
 
 
 lib.staged("test06_editorial", sim, look, A, fps=int(A["fps"] or 30), seconds=6, samples=192)
