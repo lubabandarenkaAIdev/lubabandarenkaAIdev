@@ -86,3 +86,15 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   2. The letterpress line "INDEPENDENT CREATIVE & DIGITAL STUDIO" is too faint and pinkish at preview resolution.
 - Changes for r2 (in the script, not in this MP4): table dye #240306 (deep wine), ink density ×2.6, ink colour mixed 45 % toward wine.
 - Verdict: PASS for physical deboss and motion; colour pass r2 queued. The monogram is still the provisional Cormorant typesetting until the original logo file is supplied.
+
+## 01 Photorealistic Silk — motion r1
+
+- 180 frames, 960×540, 32 spp, 30 fps; render 5192 s (≈29 s/frame, CPU; bake reused from disk cache).
+- Temporal check: mean step 0.83, max 2.10 (frame 39, the moment of impact — real motion, not noise); jitter median 0.017 / p95 0.122 (the impact frames; the settled drape is flicker-free).
+- What works: the drape over the plinth, the fold rhythm, and above all the last two seconds, where the silk slides off the drum under its own weight and pools on the floor — physical, not keyframed.
+- Weak points (honest):
+  1. The first ~1.5 s show a flat, rigid-looking sheet falling: it reads as a CG plane and as salmon pink, because an unfolded sheet lit from above has no shading. This is the least realistic moment of the whole benchmark.
+  2. The silk is too glossy at preview spp — it leans toward lacquer or latex rather than charmeuse.
+  3. Colour reads bright red rather than and.erbo burgundy.
+- Changes for r2 (needs `REBUILD=1`): the cloth sim pre-rolls 48 frames, so frame 1 opens as the silk touches the plinth; silk roughness 0.31 → 0.37 and specular 0.6 → 0.5 in the shared material; test01 dye #4E0A0C.
+- Verdict: NOT YET — physics passes, but look and opening fail the "would this pass as filmed" check. Re-render r2 queued after the chain.

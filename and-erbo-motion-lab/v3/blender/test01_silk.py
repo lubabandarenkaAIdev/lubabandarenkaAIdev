@@ -29,7 +29,7 @@ def sim(s):
     plinth = lib.superellipse_plinth("Plinth", 0.3, 0.3, 0.78, n=2.15, bevel=0.012)
     lib.collider(plinth, friction=8)
     silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.4),
-                           rot=(math.radians(4), math.radians(-6), math.radians(18)), kind="silk", frames=(1, F))
+                           rot=(math.radians(4), math.radians(-6), math.radians(18)), kind="silk", frames=(-48, F))
     silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
     bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
     tb = bpy.context.object
@@ -45,7 +45,7 @@ def look(s):
     s.view_settings.exposure = -1.8
     O["Cove"].data.materials.append(lib.plaster("#CFC6B8", tone=0.25, name="cove_plaster"))
     O["Plinth"].data.materials.append(lib.stone("matte", "#C9BCAA", name="travertine"))
-    O["Silk"].data.materials.append(lib.silk("burgundy", weave_scale=1400))
+    O["Silk"].data.materials.append(lib.silk("#4E0A0C", weave_scale=1400))
     # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
     lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=240, fill_power=35, rim_power=300,
                rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4), key_spread=45)
