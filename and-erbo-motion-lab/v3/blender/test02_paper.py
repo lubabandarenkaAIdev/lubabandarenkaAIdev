@@ -103,7 +103,7 @@ def look(s):
     O = bpy.data.objects
     lib.world("studio", strength=0.18, rotation=math.radians(-60))
     s.view_settings.exposure = -1.9          # calibrated: cotton ivory ≈ 225/255, texture kept
-    O["Table"].data.materials.append(lib.velvet("wine", name="table_felt"))
+    O["Table"].data.materials.append(lib.velvet("#240306", name="table_felt"))
     O["Under2"].data.materials.append(lib.paper("#E9E3D6", name="cotton_warm"))
     O["Under1"].data.materials.append(lib.paper("ivory", name="cotton_ivory"))
     # card: cotton + burgundy letterpress ink through the ink mask + the fine press-edge bruising as bump
@@ -118,11 +118,11 @@ def look(s):
     base_link = p.inputs["Base Color"].links[0].from_socket
     mx = g.add("ShaderNodeMix", _data_type="RGBA", _blend_type="MIX")
     dense = g.add("ShaderNodeMath", _operation="MULTIPLY", _use_clamp=True)   # full ink density in the stroke core
-    dense.inputs[1].default_value = 1.8
+    dense.inputs[1].default_value = 2.6
     g.link(inkimg.outputs["Color"], dense.inputs[0])
     g.link(dense.outputs[0], mx.inputs["Factor"])
     g.link(base_link, mx.inputs["A"])
-    mx.inputs["B"].default_value = lib.col("burgundy")
+    mx.inputs["B"].default_value = lib.mix("burgundy", "wine", 0.45)   # letterpress ink sits darker than the swatch
     g.link(mx.outputs["Result"], p.inputs["Base Color"])
     O["Card"].data.materials.append(card_mat)
 

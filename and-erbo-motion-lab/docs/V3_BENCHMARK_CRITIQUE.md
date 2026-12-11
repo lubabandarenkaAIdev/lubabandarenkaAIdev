@@ -75,3 +75,14 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
 - What works: the sun arc visibly rotates and shortens the shadows; mullion shadows cross the wall and fade as the light warms; contact shadows under vessel, block, card and the leaning disc stay grounded; frosted glass diffuses the vessel behind it.
 - Weak point: at −0.7 EV the glaze reads as brick red rather than and.erbo burgundy. Next iteration: darken the glaze base (≈ #3A0A0C) or lower the key, keep the wall exposure.
 - Verdict: PASS for light behaviour; colour correction queued.
+
+## 02 Physical Typography — motion r1
+
+- 180 frames, 960×540, 32 spp, 30 fps; render 7368 s (≈41 s/frame, CPU).
+- Temporal check: mean step 0.60, max 0.90 (frame 91); jitter median 0.010 / p95 0.026 — no flicker.
+- What works: the "a.e" deboss is real geometry and reads as a pressed impression under the raking light, with a lit edge on one side and a shadowed edge on the other; the stack of three cards has true thickness and contact shadows; the rack focus lands on the monogram.
+- Weak points:
+  1. The velvet table reads as bright brick red, not wine: the tone is loud and takes attention from the paper.
+  2. The letterpress line "INDEPENDENT CREATIVE & DIGITAL STUDIO" is too faint and pinkish at preview resolution.
+- Changes for r2 (in the script, not in this MP4): table dye #240306 (deep wine), ink density ×2.6, ink colour mixed 45 % toward wine.
+- Verdict: PASS for physical deboss and motion; colour pass r2 queued. The monogram is still the provisional Cormorant typesetting until the original logo file is supplied.
