@@ -539,9 +539,10 @@ def velvet(color="wine", name="velvet"):
     p.inputs["Base Color"].default_value = col(color)
     p.inputs["Roughness"].default_value = 0.92
     p.inputs["Specular IOR Level"].default_value = 0.2
-    p.inputs["Sheen Weight"].default_value = 1.0
-    p.inputs["Sheen Roughness"].default_value = 0.6
-    p.inputs["Sheen Tint"].default_value = mix(color, "#C9787A", 0.6)
+    # pile sheen stays in the dye's own hue: a pale tint turned wine velvet dusty pink at grazing angles
+    p.inputs["Sheen Weight"].default_value = 0.75
+    p.inputs["Sheen Roughness"].default_value = 0.55
+    p.inputs["Sheen Tint"].default_value = mix(color, "#8A3A3C", 0.35)
     nz = g.add("ShaderNodeTexNoise", Scale=900.0, Detail=1.0)
     g.link(_coord(g, "UV"), nz.inputs["Vector"])
     g.link(_bump(g, nz.outputs["Fac"], 0.25, 0.0003), p.inputs["Normal"])

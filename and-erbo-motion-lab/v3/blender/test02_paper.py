@@ -93,9 +93,9 @@ def sim(s):
     masks()
     bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0))
     bpy.context.object.name = "Table"
-    sheet("Under2", (0.30, 0.20), (0.035, 0.05, 0.0), math.radians(-9), cuts=(60, 40), bend=math.radians(2))
-    sheet("Under1", (0.30, 0.20), (-0.025, 0.02, 0.0008), math.radians(5), cuts=(60, 40))
-    sheet("Card", CARD, (0.0, 0.0, 0.0016), math.radians(-1.5), height=TEX / "t02_height.png")
+    sheet("Under2", (0.30, 0.20), (0.035, 0.05, 0.0006), math.radians(-9), cuts=(60, 40))
+    sheet("Under1", (0.30, 0.20), (-0.025, 0.02, 0.0012), math.radians(5), cuts=(60, 40))
+    sheet("Card", CARD, (0.0, 0.0, 0.0018), math.radians(-1.5), height=TEX / "t02_height.png")
 
 
 def look(s):
@@ -117,7 +117,10 @@ def look(s):
     g.link(uv, inkimg.inputs["Vector"])
     base_link = p.inputs["Base Color"].links[0].from_socket
     mx = g.add("ShaderNodeMix", _data_type="RGBA", _blend_type="MIX")
-    g.link(inkimg.outputs["Color"], mx.inputs["Factor"])
+    dense = g.add("ShaderNodeMath", _operation="MULTIPLY", _use_clamp=True)   # full ink density in the stroke core
+    dense.inputs[1].default_value = 1.8
+    g.link(inkimg.outputs["Color"], dense.inputs[0])
+    g.link(dense.outputs[0], mx.inputs["Factor"])
     g.link(base_link, mx.inputs["A"])
     mx.inputs["B"].default_value = lib.col("burgundy")
     g.link(mx.outputs["Result"], p.inputs["Base Color"])
