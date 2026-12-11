@@ -14,3 +14,7 @@ integration/website-preview/media/
 assets/audio/*.wav
 assets/audio/*.flac
 __pycache__/
+v3/cache/
+v3/scenes/
+*.blend
+*.blend1
