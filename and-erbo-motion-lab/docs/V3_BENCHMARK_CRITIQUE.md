@@ -1,0 +1,69 @@
+# V3 realism benchmark — visual self-critique log
+
+Every render was looked at (not only measured) and judged against the brief's questions, grouped here as 14 checks:
+
+1. Material reads as a real physical material?  2. Shadows match a real light source?  3. Contact shadows present,
+nothing floating?  4. Light has a direction, a ratio and falloff (not flat)?  5. Surfaces have micro-variation
+(no CG-perfect uniformity)?  6. Lines and forms are smooth curves, no visible polygons or primitives?  7. Real depth
+(fore/mid/background, occlusion, DOF)?  8. Camera behaves like a real lens and operator?  9. Motion has inertia and
+easing, no mechanical linearity?  10. Each material moves according to its physics?  11. Burgundy reads as brand
+burgundy, ivory as ivory; shadow and highlight detail kept?  12. Text is readable and meaningful, no technical labels?
+13. No denoise flicker, smear or noise in motion?  14. Better than V1/V2 — would it pass as a photograph / film?
+
+Settings of all motion previews: 960×540, Cycles CPU, 32 spp adaptive + OIDN, AgX Medium High Contrast,
+motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_PIPELINE.md`).
+
+---
+
+## Iteration history (stills)
+
+### 01 Silk
+| Round | Finding | Change |
+|---|---|---|
+| r0 (1080p, 160 spp) | Real cloth folds, but burgundy reads **salmon**, plinth blown to white, no floor contact in frame, plinth like a soft box (Q1, Q4, Q11 fail) | Calibrated colour management (5 settings measured) → AgX MHC −1.8 EV; sheen 0.85 → 0.3 tinted to the dye |
+| r1 | Burgundy holds in folds but lit planes cherry red; key too strong, framing cuts the base | Drum plinth (turned, n = 2.15), key from side/behind, background wash light, camera further |
+| r2–r3 | Drum grounded with contact shadow, folds have lit/shadow flanks, burgundy in shadows; still slightly glossy "latex" in highlights | Roughness 0.26 → 0.31; travertine darker. **Accepted for motion.** |
+
+### 02 Physical Typography
+| Round | Finding | Change |
+|---|---|---|
+| r0 | Scene preparation hung > 50 min (bevel modifier on 540k-vertex card) | Two-stage pipeline: deboss geometry applied once in the sim stage |
+| r1 | **Deboss is physical** (lit shoulder + shadowed floor), but paper overexposed, ink line reads as dust, camera too close | Exposure −1.9 EV, 85 mm further back, bolder letterpress line |
+| r2 | Velvet reads dusty pink, one under-sheet renders **black**, ink pale | Velvet sheen in its own hue; sheets lifted by their thickness (they z-fought with the table); ink density ×1.8 |
+| r3 | Real stack of cotton sheets with contact shadows, deboss legible, wine velvet. **Accepted.** | — |
+
+### 03 Sculptural Lines
+| Round | Finding | Change |
+|---|---|---|
+| r1 | Continuous NURBS arch and ribbon, no facets; overexposed → ribbon red | −1.8 EV. **Accepted for motion.** |
+
+### 04 Lighting & Shadows
+| Round | Finding | Change |
+|---|---|---|
+| r1 | Most photographic frame: long window shadows, penumbra widens with distance, contact shading; glaze too red; frosted disc balancing on its edge (implausible) | Darker glaze, −0.7 EV, disc leans on the vessel |
+| r2 | Disc leans physically, vessel seen through frosted glass. **Accepted.** | — |
+
+### 05 Cinematic Transition
+| Round | Finding | Change |
+|---|---|---|
+| r1 | Strong continuous form (band → arch); silk → lacquer change **not legible**; stone veins look like cracks | Morph changed to velvet → lacquer (largest physical contrast); vein contrast reduced, matte stone vein-free |
+| r2–r3 | Clean arch, burgundy band; lacquer reads only where it catches a reflection → judged in motion | Key softened |
+
+### 06 Editorial Reality
+| Round | Finding | Change |
+|---|---|---|
+| r1 | Overexposed: type grey, silk a flat pink sheet, water milky; cup out of frame | −1.6 EV, cup moved |
+| r2 | Procedural "silk" is visibly fake (flat with a hole where it dipped under the table); water reads as milk | Scarf replaced by a **real cloth simulation** (pre-rolled from frame −150 so it is settled at frame 1); water removed (empty glass, clean caustics) |
+| r3 | Glass and cup convincing; scarf crumpled into crepe ("seaweed") by a 10 % rest-length expansion | Expansion 3 %, lower table friction; re-baked in the motion run |
+
+---
+
+## Motion reviews
+
+### 03 Sculptural Lines — motion r1
+* Render: 180 frames, 5037 s (28 s/frame). MP4 0.59 MB.
+* Temporal check: mean frame change 0.80, frame-to-frame jitter median 0.015 / p95 0.033 → **no denoise flicker**.
+* Q6 ✔ one unbroken line, no facets · Q8 ✔ steady orbit on a spline, no jerks · Q9 ✔ eased draw-on ·
+  Q3 ✔ ribbon touches the floor with contact shadow · Q11 ✔ burgundy lacquer, ivory stone.
+* Weak point: the first ~1.5 s the line has not entered frame yet (camera still moves, so it is not static, but
+  the action starts late). Fixed in the script (line starts 14 % drawn) for the next render.

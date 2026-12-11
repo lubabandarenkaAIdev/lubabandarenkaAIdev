@@ -39,7 +39,7 @@ def sim(s):
     ribbon.data.twist_smooth = 4.0
     cu = ribbon.data
     cu.bevel_factor_mapping_end = "SPLINE"
-    cu.bevel_factor_end = 0.0
+    cu.bevel_factor_end = 0.14          # the line is already entering frame at the first frame (motion review r1)
     cu.keyframe_insert("bevel_factor_end", frame=1)
     cu.bevel_factor_end = 1.0
     cu.keyframe_insert("bevel_factor_end", frame=int(s.frame_end * 0.78))
