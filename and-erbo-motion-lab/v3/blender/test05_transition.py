@@ -2,7 +2,7 @@
 V3 realism benchmark — Test 05: Cinematic Transition (no fades).
 One continuous sculptural band — a wide ribbon swept along a NURBS spine with a slow twist — is shot in one unbroken
 camera move. Three physical transitions happen inside the shot:
-  1. material morph: the band is burgundy silk-satin at one end and burgundy lacquer at the other; the change travels
+  1. material morph: the band is burgundy velvet at one end and burgundy lacquer at the other; the change travels
      along the band as a soft front (same shape, same colour, different physics of light);
   2. optical wipe: a frosted-glass pane crosses the foreground — the image is refracted and blurred by real glass,
      not by a dissolve;
@@ -62,8 +62,8 @@ def sim(s):
 
 
 def morph_material(front):
-    """silk-satin (ahead of the front) ↔ lacquer (behind it): a soft, slightly wavy front in the empty's space"""
-    m, g, mx = lib.blend_materials("band_morph", lambda: lib.lacquer("burgundy"), lambda: lib.silk("burgundy", weave_scale=1600))
+    """velvet (ahead of the front) ↔ lacquer (behind it): a soft, slightly wavy front in the empty's space"""
+    m, g, mx = lib.blend_materials("band_morph", lambda: lib.lacquer("burgundy"), lambda: lib.velvet("burgundy"))
     tc = g.add("ShaderNodeTexCoord", _object=front)
     sep = g.add("ShaderNodeSeparateXYZ")
     g.link(tc.outputs["Object"], sep.inputs["Vector"])
