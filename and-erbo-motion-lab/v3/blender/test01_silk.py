@@ -25,9 +25,10 @@ def sim(s):
     cove = lib.cyclorama(radius=2.6)
     cove.name = "Cove"
     lib.collider(cove, friction=10)
-    plinth = lib.superellipse_plinth("Plinth", 0.34, 0.26, 0.62, n=4.5, bevel=0.03)
+    # a turned drum (near-circular superellipse) reads as a sculptural pedestal, not a soft box
+    plinth = lib.superellipse_plinth("Plinth", 0.3, 0.3, 0.78, n=2.15, bevel=0.012)
     lib.collider(plinth, friction=8)
-    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.25),
+    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.4),
                            rot=(math.radians(4), math.radians(-6), math.radians(18)), kind="silk", frames=(1, F))
     silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
     bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
@@ -39,19 +40,24 @@ def look(s):
     F = s.frame_end
     O = bpy.data.objects
     lib.world("studio", strength=0.12, rotation=math.radians(40))
-    O["Cove"].data.materials.append(lib.plaster("ivory", tone=0.3, name="cove_plaster"))
+    # calibrated (see docs): AgX Medium High Contrast at -1.8 EV renders lit silk ≈ #761812 → shadowed #4A0A0A
+    # around brand burgundy #610C0D, travertine ≈ 190/255; the warm-grey seamless keeps the floor out of clipping
+    s.view_settings.exposure = -1.8
+    O["Cove"].data.materials.append(lib.plaster("#CFC6B8", tone=0.25, name="cove_plaster"))
     O["Plinth"].data.materials.append(lib.stone("matte", "#DCD3C4", name="travertine"))
     O["Silk"].data.materials.append(lib.silk("burgundy", weave_scale=1400))
     # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
-    lib.studio(key=(-2.9, -0.7, 2.3), target=(0, 0, 0.5), key_power=420, fill_power=45, rim_power=320,
-               rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4))
+    lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=420, fill_power=45, rim_power=320,
+               rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4), key_spread=45)
+    # background wash: a broad soft source on the cove behind, so the set reads as a lit space, not a grey void
+    lib.area_light("CoveWash", (0.6, -0.4, 3.2), (0.3, 3.0, 1.2), 260, (3.0, 1.2), color=(1.0, 0.97, 0.93), spread=90)
     tgt = lib.empty("Focus", (0.05, -0.05, 1.0))
     cam = lib.camera((0, -4.6, 1.25), focal=65, fstop=3.2)
     cam.data.dof.focus_object = tgt
-    lib.follow_path(cam, [(-0.8, -4.9, 1.25), (-0.45, -4.45, 1.12), (0.0, -4.05, 1.0), (0.3, -3.75, 0.94)], (1, F),
-                    target=lib.empty("Aim", (0.02, 0.0, 0.46)))
+    lib.follow_path(cam, [(-0.8, -4.9, 1.35), (-0.45, -4.45, 1.25), (0.0, -4.05, 1.15), (0.3, -3.75, 1.1)], (1, F),
+                    target=lib.empty("Aim", (0.02, 0.0, 0.6)))
     tgt.keyframe_insert("location", frame=1)
-    tgt.location = (0.0, -0.18, 0.55)
+    tgt.location = (0.0, -0.22, 0.7)
     tgt.keyframe_insert("location", frame=int(F * 0.55))
 
 

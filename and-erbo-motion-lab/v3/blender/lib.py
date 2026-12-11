@@ -190,11 +190,11 @@ def area_light(name, loc, target, power, size=(2.0, 1.2), shape="RECTANGLE", col
 
 
 def studio(key=(-2.6, -2.2, 3.0), target=(0, 0, 0.4), key_power=600, fill_power=120, rim_power=350, warm=True, bounce=True,
-           rim=(2.4, 2.2, 2.2), key_size=(2.4, 1.6)):
+           rim=(2.4, 2.2, 2.2), key_size=(2.4, 1.6), key_spread=70):
     """Classic product/fashion set: large softbox key, broad fill from the camera side, strip rim from behind,
     and a real white bounce card (geometry, so its bounce shows up in GI and in reflections)."""
     kc = (1.0, 0.955, 0.91) if warm else (1, 1, 1)
-    k = area_light("Key_Softbox", key, target, key_power, key_size, color=kc, spread=70)
+    k = area_light("Key_Softbox", key, target, key_power, key_size, color=kc, spread=key_spread)
     f = area_light("Fill", (2.8, -3.6, 1.6), target, fill_power, (3.0, 2.0), color=(0.96, 0.97, 1.0), spread=120)
     r = area_light("Rim_Strip", rim, target, rim_power, (0.35, 2.4), color=kc, spread=60)
     out = [k, f, r]
@@ -834,14 +834,14 @@ def staged(name, sim, look, A, fps=30, seconds=6, res=(1920, 1080), samples=128,
     if A["res"]:
         s.render.resolution_x, s.render.resolution_y = (int(x) for x in A["res"].split("x"))
     render_setup(samples=int(A["samples"] or samples), preview=A["preview"], gpu=A["gpu"])
-    if A["standard"]:
+    before = {o.name for o in bpy.data.objects}
+    look(s)
+    _tag_new(before)
+    if A["standard"]:                                   # comparison renders only; AgX is the production transform
         s.view_settings.view_transform = "Standard"
         s.view_settings.look = "None"
     if A["exposure"]:
         s.view_settings.exposure = float(A["exposure"])
-    before = {o.name for o in bpy.data.objects}
-    look(s)
-    _tag_new(before)
     bpy.ops.wm.save_mainfile()
     out = A["out"] or str(ROOT / "renders" / "v3" / "tests" / name / "f_")
     output(out)
