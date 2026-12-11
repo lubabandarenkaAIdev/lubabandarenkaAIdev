@@ -28,8 +28,8 @@ def sim(s):
     blk.name = "Block"
     card = lib.rounded_box("Card", (0.15, 0.0012, 0.21), loc=(0.27, 0.3, 0.103), rot=(math.radians(-11), 0, math.radians(-8)), bevel=0.0005)
     card.name = "Card"
-    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=0.075, depth=0.012, location=(0.02, -0.05, 0.075),
-                                        rotation=(math.radians(90), 0, math.radians(24)))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=0.075, depth=0.012, location=(-0.035, -0.035, 0.073),
+                                        rotation=(math.radians(76), 0, math.radians(24)))
     disc = bpy.context.object
     disc.name = "Disc"
     lib.smooth(disc, levels=2, bevel=0.003)
@@ -56,8 +56,9 @@ def look(s):
     F = s.frame_end
     O = bpy.data.objects
     lib.world("interior", strength=0.10, rotation=math.radians(200), tint="#F1EEE5", tint_mix=0.5)
+    s.view_settings.exposure = -0.7
     O["Cove"].data.materials.append(lib.plaster("#E9E2D6", tone=0.22, name="ledge_plaster"))
-    O["Vessel"].data.materials.append(lib.ceramic("#5A1416", name="glazed_burgundy"))
+    O["Vessel"].data.materials.append(lib.ceramic("#4A0D0F", name="glazed_burgundy"))
     O["Block"].data.materials.append(lib.stone("matte", "#D8CEBE", name="travertine"))
     O["Card"].data.materials.append(lib.paper("ivory", name="card_cotton"))
     O["Disc"].data.materials.append(lib.glass("frosted", rough=0.22))
