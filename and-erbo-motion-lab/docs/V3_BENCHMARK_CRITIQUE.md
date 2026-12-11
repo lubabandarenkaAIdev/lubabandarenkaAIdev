@@ -67,3 +67,11 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   Q3 ✔ ribbon touches the floor with contact shadow · Q11 ✔ burgundy lacquer, ivory stone.
 * Weak point: the first ~1.5 s the line has not entered frame yet (camera still moves, so it is not static, but
   the action starts late). Fixed in the script (line starts 14 % drawn) for the next render.
+
+## 04 Lighting & Shadows — motion r1
+
+- 180 frames, 960×540, 32 spp, 30 fps; render 5597 s (≈31 s/frame, CPU).
+- Temporal check: mean frame step 0.30, max 0.45 (frame 124); jitter median 0.005 / p95 0.014 — no denoiser flicker.
+- What works: the sun arc visibly rotates and shortens the shadows; mullion shadows cross the wall and fade as the light warms; contact shadows under vessel, block, card and the leaning disc stay grounded; frosted glass diffuses the vessel behind it.
+- Weak point: at −0.7 EV the glaze reads as brick red rather than and.erbo burgundy. Next iteration: darken the glaze base (≈ #3A0A0C) or lower the key, keep the wall exposure.
+- Verdict: PASS for light behaviour; colour correction queued.
