@@ -41,14 +41,14 @@ def masks(w=4096):
     # letterpress ink line (also slightly impressed)
     ink = Image.new("L", (w, h), 0)
     d2 = ImageDraw.Draw(ink)
-    f2 = ImageFont.truetype(sans, int(h * 0.026))
+    f2 = ImageFont.truetype(sans, int(h * 0.034))
     txt = "INDEPENDENT CREATIVE & DIGITAL STUDIO"
     # tracking 0.3 em
-    x = w / 2 - sum(d2.textlength(c, font=f2) + h * 0.026 * 0.3 for c in txt) / 2
+    x = w / 2 - sum(d2.textlength(c, font=f2) + h * 0.034 * 0.3 for c in txt) / 2
     for c in txt:
         d2.text((x, h * 0.70), c, font=f2, fill=255, anchor="ls")
-        x += d2.textlength(c, font=f2) + h * 0.026 * 0.3
-    ink.filter(ImageFilter.GaussianBlur(1.2)).save(TEX / "t02_ink.png")
+        x += d2.textlength(c, font=f2) + h * 0.034 * 0.3
+    ink.filter(ImageFilter.GaussianBlur(0.8)).save(TEX / "t02_ink.png")
     return w, h
 
 
@@ -102,7 +102,7 @@ def look(s):
     F = s.frame_end
     O = bpy.data.objects
     lib.world("studio", strength=0.18, rotation=math.radians(-60))
-    s.view_settings.exposure = -0.6
+    s.view_settings.exposure = -1.9          # calibrated: cotton ivory ≈ 225/255, texture kept
     O["Table"].data.materials.append(lib.velvet("wine", name="table_felt"))
     O["Under2"].data.materials.append(lib.paper("#E9E3D6", name="cotton_warm"))
     O["Under1"].data.materials.append(lib.paper("ivory", name="cotton_ivory"))
@@ -129,10 +129,10 @@ def look(s):
     lib.area_light("Rim", (0.5, 0.9, 0.35), (0, 0, 0), 18, (0.2, 1.0), color=(1.0, 0.95, 0.9), spread=60)
 
     tgt = lib.empty("Focus", (0.0, 0.0, 0.002))
-    cam = lib.camera((0, -0.5, 0.3), focal=100, fstop=4.0)
+    cam = lib.camera((0, -0.5, 0.3), focal=85, fstop=4.5)
     cam.data.dof.focus_object = tgt
-    lib.follow_path(cam, [(-0.22, -0.40, 0.17), (-0.10, -0.43, 0.19), (0.04, -0.42, 0.21), (0.10, -0.38, 0.22)], (1, F),
-                    target=lib.empty("Aim", (0.0, 0.01, 0.0)))
+    lib.follow_path(cam, [(-0.42, -0.62, 0.36), (-0.24, -0.68, 0.40), (-0.04, -0.69, 0.43), (0.08, -0.64, 0.45)], (1, F),
+                    target=lib.empty("Aim", (0.0, -0.005, 0.0)))
     tgt.location = (-0.13, -0.09, 0.002)        # card corner
     tgt.keyframe_insert("location", frame=1)
     tgt.location = (0.0, 0.01, 0.002)           # the monogram
