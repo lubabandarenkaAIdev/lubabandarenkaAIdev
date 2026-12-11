@@ -47,15 +47,15 @@ def look(s):
     O["Plinth"].data.materials.append(lib.stone("matte", "#DCD3C4", name="travertine"))
     O["Silk"].data.materials.append(lib.silk("burgundy", weave_scale=1400))
     # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
-    lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=420, fill_power=45, rim_power=320,
+    lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=240, fill_power=35, rim_power=300,
                rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4), key_spread=45)
     # background wash: a broad soft source on the cove behind, so the set reads as a lit space, not a grey void
     lib.area_light("CoveWash", (0.6, -0.4, 3.2), (0.3, 3.0, 1.2), 260, (3.0, 1.2), color=(1.0, 0.97, 0.93), spread=90)
     tgt = lib.empty("Focus", (0.05, -0.05, 1.0))
     cam = lib.camera((0, -4.6, 1.25), focal=65, fstop=3.2)
     cam.data.dof.focus_object = tgt
-    lib.follow_path(cam, [(-0.8, -4.9, 1.35), (-0.45, -4.45, 1.25), (0.0, -4.05, 1.15), (0.3, -3.75, 1.1)], (1, F),
-                    target=lib.empty("Aim", (0.02, 0.0, 0.6)))
+    lib.follow_path(cam, [(-0.9, -5.6, 1.3), (-0.5, -5.25, 1.22), (-0.05, -4.9, 1.15), (0.25, -4.6, 1.1)], (1, F),
+                    target=lib.empty("Aim", (0.05, 0.0, 0.5)))
     tgt.keyframe_insert("location", frame=1)
     tgt.location = (0.0, -0.22, 0.7)
     tgt.keyframe_insert("location", frame=int(F * 0.55))

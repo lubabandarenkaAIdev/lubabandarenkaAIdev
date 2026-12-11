@@ -502,8 +502,8 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     p.inputs["Base Color"].default_value = col(color)
     # deep body colour + a bright, narrow anisotropic highlight is what reads as silk; a strong pale sheen
     # washes burgundy out to salmon (seen in benchmark 1a), so sheen stays low and tinted toward the dye itself
-    p.inputs["Roughness"].default_value = 0.26
-    p.inputs["Specular IOR Level"].default_value = 0.7
+    p.inputs["Roughness"].default_value = 0.31
+    p.inputs["Specular IOR Level"].default_value = 0.6
     p.inputs["Anisotropic"].default_value = 0.8
     p.inputs["Sheen Weight"].default_value = 0.3
     p.inputs["Sheen Roughness"].default_value = 0.35
@@ -530,7 +530,7 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     g.link(a.outputs[0], b.inputs[0])
     g.link(slub.outputs["Fac"], b.inputs[2])
     g.link(_bump(g, b.outputs[0], 0.18, 0.0004), p.inputs["Normal"])
-    _rough_var(g, p, 0.26, 0.05, 4.0, "UV")
+    _rough_var(g, p, 0.31, 0.05, 4.0, "UV")
     return m
 
 
