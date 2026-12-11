@@ -58,6 +58,7 @@ def sim(s):
 def look(s):
     O = bpy.data.objects
     lib.world("studio", strength=0.14, rotation=math.radians(120))
+    s.view_settings.exposure = -1.8          # calibrated (see test01): burgundy stays burgundy, stone keeps texture
     O["Cove"].data.materials.append(lib.plaster("#E8E1D4", tone=0.28, name="cove"))
     O["Arch"].data.materials.append(lib.stone("matte", "#E4DCCD", name="arch_stone"))
     O["Ribbon"].data.materials.append(lib.lacquer("burgundy", name="ribbon_lacquer"))

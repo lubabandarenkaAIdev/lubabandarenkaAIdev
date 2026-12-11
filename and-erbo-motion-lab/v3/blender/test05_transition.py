@@ -85,6 +85,7 @@ def look(s):
     F = s.frame_end
     O = bpy.data.objects
     lib.world("studio", strength=0.12, rotation=math.radians(-30))
+    s.view_settings.exposure = -1.8
     O["Cove"].data.materials.append(lib.plaster("#E6DED1", tone=0.3, name="cove"))
     O["Band"].data.materials.append(morph_material(O["MorphFront"]))
     O["Niche"].data.materials.append(lib.stone("matte", "#E2D9CA", name="niche_stone"))
