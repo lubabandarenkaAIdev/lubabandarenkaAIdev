@@ -83,9 +83,10 @@ def sim(s):
     bpy.ops.object.transform_apply(scale=True)
     for v in sk.data.vertices:
         x, y = v.co.x, v.co.y
-        fold = 0.011 * math.sin(x * 24 + 3 * math.sin(y * 5)) * math.exp(-((y + 0.05) ** 2) / 0.03)
-        fold += 0.006 * math.sin(x * 51 + y * 8) * max(0.0, 1 - abs(y) / 0.21)
-        v.co.z = max(0.0, fold + 0.006) + 0.0008
+        env = math.exp(-(y / 0.15) ** 2)
+        ridge = (0.5 + 0.5 * math.sin(x * 17 + 2.4 * math.sin(y * 6.5))) ** 2
+        fold = 0.022 * ridge * env + 0.004 * math.sin(x * 41 + y * 13) * env
+        v.co.z = fold + 0.0008
     for p in sk.data.polygons:
         p.use_smooth = True
     sk.modifiers.new("Thick", "SOLIDIFY").thickness = 0.0008
@@ -98,13 +99,14 @@ def sim(s):
     lib.lathe("Water", [(0.0, 0.004), (0.0325, 0.004), (0.0345, 0.05), (0.0352, 0.075), (0.0, 0.075)], wall=0,
               loc=(-0.2, -0.17, 0.0))
     lib.lathe("Cup", [(0.0, 0.0), (0.024, 0.0), (0.03, 0.006), (0.042, 0.03), (0.047, 0.052), (0.048, 0.058)],
-              wall=0.003, loc=(0.27, -0.06, 0.0))
+              wall=0.003, loc=(0.19, -0.16, 0.0))
 
 
 def look(s):
     F = s.frame_end
     O = bpy.data.objects
     lib.world("interior", strength=0.12, rotation=math.radians(150), tint="#F1EEE5", tint_mix=0.5)
+    s.view_settings.exposure = -1.6
     O["Table"].data.materials.append(lib.stone("polished", "#D9D0C1", name="table_stone"))
     O["Wall"].data.materials.append(lib.plaster("#E4DCCE", tone=0.3, name="wall_plaster"))
     O["Scarf"].data.materials.append(lib.silk("burgundy", weave_scale=1800, name="scarf_silk"))
@@ -129,7 +131,7 @@ def look(s):
     mixc = g.add("ShaderNodeMix", _data_type="RGBA")
     g.link(img.outputs["Color"], mixc.inputs["Factor"])
     g.link(src, mixc.inputs["A"])
-    mixc.inputs["B"].default_value = lib.mix("black", "wine", 0.35)
+    mixc.inputs["B"].default_value = lib.mix("black", "wine", 0.25)
     g.link(mixc.outputs["Result"], p.inputs["Base Color"])
     O["Book"].data.materials.append(pm)
     # window light (large soft source, left/back) + low cool bounce
