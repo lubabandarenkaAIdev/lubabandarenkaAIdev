@@ -75,14 +75,14 @@ def sim(s):
     so.thickness, so.offset = 0.009, -1.0
     bk.location = (0.02, 0.12, 0.009)
     bk.rotation_euler = (0, 0, math.radians(-7))
-    lib.collider(tbl, friction=25)
+    lib.collider(tbl, friction=8)
     lib.collider(bk, friction=15)
-    # silk scarf: a real cloth simulation, dropped at an angle across the book's edge; rest length 10 % longer than
-    # the sheet (shrink -0.1) so it buckles into soft folds where friction holds it. Baked from frame -150, so it is
+    # silk scarf: a real cloth simulation, dropped at an angle across the book's edge; rest length 3 % longer than
+    # the sheet (shrink -0.03: 10 % crumpled it into crepe in test r3) so it settles into a few soft folds. Baked from frame -90, so it is
     # already settled — and still breathing slightly — when the shot starts.
-    sk = lib.cloth_sheet("Scarf", size=(0.55, 0.36), cuts=80, loc=(-0.3, 0.12, 0.16),
-                         rot=(math.radians(28), math.radians(-12), math.radians(24)), kind="silk", frames=(-150, s.frame_end))
-    sk.modifiers["Cloth"].settings.shrink_min = -0.1
+    sk = lib.cloth_sheet("Scarf", size=(0.55, 0.36), cuts=70, loc=(-0.3, 0.12, 0.16),
+                         rot=(math.radians(28), math.radians(-12), math.radians(24)), kind="silk", frames=(-90, s.frame_end))
+    sk.modifiers["Cloth"].settings.shrink_min = -0.03
     # a glass and a cup: turned profiles
     lib.lathe("Glass", [(0.0, 0.0), (0.03, 0.0), (0.034, 0.004), (0.036, 0.06), (0.038, 0.11), (0.039, 0.12)],
               wall=0.0025, loc=(-0.2, -0.17, 0.0))
@@ -119,7 +119,7 @@ def look(s):
     g.link(img.outputs["Color"], dense.inputs[0])
     g.link(dense.outputs[0], mixc.inputs["Factor"])
     g.link(src, mixc.inputs["A"])
-    mixc.inputs["B"].default_value = lib.mix("black", "wine", 0.25)
+    mixc.inputs["B"].default_value = lib.mix("black", "wine", 0.15)
     g.link(mixc.outputs["Result"], p.inputs["Base Color"])
     O["Book"].data.materials.append(pm)
     # window light (large soft source, left/back) + low cool bounce
