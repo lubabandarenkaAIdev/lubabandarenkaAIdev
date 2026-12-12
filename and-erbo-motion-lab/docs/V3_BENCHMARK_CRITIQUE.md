@@ -129,3 +129,10 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
 - Against r1: the flat falling sheet is gone — the shot opens on the drape already settling over the drum, then the silk slides off under its own weight and pools on the floor in one continuous take. Dye now reads deep burgundy in the folds (sRGB ≈ 63, 19, 16 in a shaded fold; brand burgundy 97, 12, 13); gloss is lower and the highlights follow the fold ridges like charmeuse.
 - Remaining weak points (for the main films, not blockers for the benchmark): the pooled heap on the floor crinkles into small sharp folds — at final quality it needs more subdivision and a slightly heavier cloth weight; the lit top of the drape still leans warm red under the key light.
 - Verdict: PASS (conditional) — physics, motion and colour now read as filmed fabric at preview quality; floor-pool detail to refine at full resolution.
+
+## 05 Cinematic Transition — motion r2 → r3
+
+- r2: 210 frames, render 4112 s (≈20 s/frame). Temporal check: mean step 2.26, jitter median 0.039 / p95 0.110 — no flicker.
+- Honest finding: r2 looks almost identical to r1. The spread-out end points were applied (checked in the saved scene), but the crease beside the arch remained — so the end points were not the cause. The cause is the band's twist: the tilt curve peaked at 1.9 rad, turning the band edge-on in the middle of the shot, which reads as a fold. The lacquer still read bright red.
+- r3 changes: twist halved (peak 0.95 rad, smooth ramp); lacquer dye set to the approved Bordeaux #390B0E. Two 16-spp test stills (frames 50 and 90) confirm that the crease is gone and the band reads bordeaux; the full r3 render is queued.
+- Verdict r2: NOT YET. r3 pending.
