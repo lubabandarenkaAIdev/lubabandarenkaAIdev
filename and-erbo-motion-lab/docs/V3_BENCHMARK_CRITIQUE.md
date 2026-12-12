@@ -147,3 +147,9 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   3. Its colour reads mauve-brown, not Bordeaux: with the darker palette dye the pale sheen dominates.
 - r3 changes: smaller scarf (42 × 28 cm) placed so only its corner rests on the book's left edge; pre-roll 220 frames and air damping 4 so it is at rest; dye #4E0A0C as in test01 (renders as Bordeaux). A test bake and two stills are run before the full render.
 - Verdict: NOT YET.
+
+## 06 Editorial Reality — r3 test stills and decision
+
+- Test bake (498 s) and two 16-spp stills (frames 1 and 170): the title spread now reads clearly — "The Art / of Becoming" in Bodoni Moda, body copy in Manrope — but the smaller scarf slid off the book and crumpled into the same crepe "bark" as r1.
+- Decision: the scarf is removed from this test. After three cloth attempts it either crumpled, covered the title, or kept rippling, and each attempt costs a 2–3 h render on this CPU. Fabric realism is already benchmarked (and passed) in test01; the subject of test06 is the printed book with real light, glass and lacquer. A pinned, hand-placed drape is planned for the main films instead of a free drop.
+- r3 full render (book + glass + cup) queued after test05 r3.

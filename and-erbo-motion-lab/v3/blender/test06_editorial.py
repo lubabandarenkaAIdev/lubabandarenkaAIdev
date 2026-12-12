@@ -77,14 +77,9 @@ def sim(s):
     bk.rotation_euler = (0, 0, math.radians(-7))
     lib.collider(tbl, friction=8)
     lib.collider(bk, friction=15)
-    # silk scarf: a real cloth simulation. r1 (rest length +3 %, light silk preset, dropped from 16 cm at 28°) buckled
-    # into a crepe "bark"; r2 uses the heavier satin preset (larger, softer folds), no rest-length change, and a low
-    # drop across the book's edge so the folds come from the edge, not from compression. Baked from frame -120.
-    # r3: r2 settled well but covered the title page and was still rippling in the shot. Smaller scarf, placed so only
-    # its corner rests on the book's left edge; longer pre-roll and more air damping so it is at rest when the shot starts.
-    sk = lib.cloth_sheet("Scarf", size=(0.42, 0.28), cuts=56, loc=(-0.36, 0.16, 0.05),
-                         rot=(math.radians(6), math.radians(-4), math.radians(28)), kind="satin", frames=(-220, s.frame_end))
-    sk.modifiers["Cloth"].settings.air_damping = 4.0
+    # No scarf (decided after r3): three cloth attempts either crumpled into "bark", covered the title page, or kept
+    # rippling. Fabric realism is benchmarked in test01; here the subject is the printed book, so the set stays
+    # book + glass + cup. A pinned, hand-placed drape is planned for the main films instead of a free drop.
     # a glass and a cup: turned profiles
     lib.lathe("Glass", [(0.0, 0.0), (0.03, 0.0), (0.034, 0.004), (0.036, 0.06), (0.038, 0.11), (0.039, 0.12)],
               wall=0.0025, loc=(-0.2, -0.17, 0.0))
@@ -99,7 +94,6 @@ def look(s):
     s.view_settings.exposure = -1.6
     O["Table"].data.materials.append(lib.stone("polished", "#D9D0C1", name="table_stone"))
     O["Wall"].data.materials.append(lib.plaster("#E4DCCE", tone=0.3, name="wall_plaster"))
-    O["Scarf"].data.materials.append(lib.silk("#4E0A0C", weave_scale=1800, name="scarf_silk"))  # same dye as test01: renders as Bordeaux, not mauve
     O["Glass"].data.materials.append(lib.glass("tumbler", rough=0.0))
     O["Cup"].data.materials.append(lib.ceramic("#5A1416", name="cup_glaze"))
     # printed spread: cotton paper + ink plate (ink is darker, slightly smoother, and sits in the felt)
