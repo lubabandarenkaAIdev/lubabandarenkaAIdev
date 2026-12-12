@@ -1,6 +1,6 @@
 # PRODUCTION REPORT — and.erbo Motion Lab, Project 001 "The Art of Becoming"
 
-Date: 2026-12-10 · Produced autonomously by Claude Code (technical direction, motion engineering, sound, QA)
+Date: 2026-12-10 · Produced by and.erbo with AI-assisted tools (technical direction, motion engineering, sound, QA)
 for review by the Founder & Creative Director.
 
 ## 1. What was built
