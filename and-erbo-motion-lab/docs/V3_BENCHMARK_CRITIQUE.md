@@ -110,3 +110,14 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   3. The frosted pane in the foreground is hardly visible; the planned "wipe" does not register.
 - Changes for r2 (needs `REBUILD=1`): the last control points are spread out so the end bends in a long curve, not a hairpin; lacquer dye #4E0A0C. The pane is left for the main films: it needs a stronger frosting or a backlight to register.
 - Verdict: NOT YET — the idea and movement pass; the kink and colour must be fixed before it can count as filmed.
+
+## 06 Editorial Reality — motion r1
+
+- 180 frames, 960×540, 32 spp, 30 fps; render 8657 s (≈48 s/frame, CPU — refraction and caustics in the glass are the cost).
+- Temporal check: mean step 0.95; jitter median 0.020 / p95 0.082; one outlier step 6.93 between frames 1 and 2 (see below).
+- What works: the book is the strongest object of the benchmark — page stack with real thickness, spine curvature, real readable copy ("The Art / of Becoming", the "Every form begins as a line…" text) coming into focus as the camera dollies and racks from the glass to the book; the glass refracts the table and book correctly; the lacquered cup sits with a soft contact shadow.
+- Weak points:
+  1. The scarf fails: it buckled into a crepe-like "bark" texture — clearly simulated, not silk. Cause: rest length +3 % (shrink −0.03) on the light silk preset plus a steep drop compressed the sheet into micro-folds.
+  2. Frame 1 is a ghost of the falling cloth (also seen in test01 r2): the centred 180° shutter sampled sub-frames before the cache was evaluated.
+- Changes for r2 (needs `REBUILD=1`): scarf on the satin preset, no rest-length change, low drop (7 cm, 8°) across the book edge, 120-frame pre-roll; shared render setup now opens the shutter on the frame (`motion_blur_position = START`), which removes the first-frame ghost in all tests from now on. For the MP4s already rendered with the ghost, frame 1 is dropped at encode.
+- Verdict: NOT YET — book, glass and cup pass; the scarf must pass before the scene counts.
