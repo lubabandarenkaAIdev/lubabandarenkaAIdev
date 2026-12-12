@@ -136,3 +136,14 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
 - Honest finding: r2 looks almost identical to r1. The spread-out end points were applied (checked in the saved scene), but the crease beside the arch remained — so the end points were not the cause. The cause is the band's twist: the tilt curve peaked at 1.9 rad, turning the band edge-on in the middle of the shot, which reads as a fold. The lacquer still read bright red.
 - r3 changes: twist halved (peak 0.95 rad, smooth ramp); lacquer dye set to the approved Bordeaux #390B0E. Two 16-spp test stills (frames 50 and 90) confirm that the crease is gone and the band reads bordeaux; the full r3 render is queued.
 - Verdict r2: NOT YET. r3 pending.
+
+## 06 Editorial Reality — motion r2
+
+- 180 frames, render 6039 s (≈34 s/frame). Temporal check: mean step 0.91, max 1.59; jitter median 0.016 / p95 0.120 (the scarf's own movement). No first-frame ghost — the shutter fix works.
+- Against r1: the "bark" is gone; the satin preset gives larger, soft folds and a believable fall over the book edge. The book copy is now set in Bodoni Moda and Manrope.
+- Still not passing:
+  1. The scarf is too large and lies over the left page, hiding the title "The Art / of Becoming" — the one line of copy the scene exists to show.
+  2. It is still settling during the shot: fine ripples travel across it, which reads as water rather than fabric at rest.
+  3. Its colour reads mauve-brown, not Bordeaux: with the darker palette dye the pale sheen dominates.
+- r3 changes: smaller scarf (42 × 28 cm) placed so only its corner rests on the book's left edge; pre-roll 220 frames and air damping 4 so it is at rest; dye #4E0A0C as in test01 (renders as Bordeaux). A test bake and two stills are run before the full render.
+- Verdict: NOT YET.
