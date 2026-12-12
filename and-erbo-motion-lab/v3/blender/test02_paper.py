@@ -5,8 +5,9 @@ geometry (a displaced 450k-vertex sheet with a rounded press shoulder), not a pa
 letterpress line that sits *in* the impression. Two more sheets underneath give real contact shadows.
 Raking softbox light from the left; 100 mm macro, f/4, slow lateral track with a rack from the card edge to the mark.
 
-NOTE: the monogram is typeset in Cormorant Garamond (provisional, as in V1/V2) — the original a.e vector file has not
-been supplied. Replace MONOGRAM_SVG/PNG below when it is available; the deboss pipeline takes any black-on-white mask.
+Typography follows the approved identity: Bodoni Moda (display) and Manrope (text); colours from lib.PALETTE.
+NOTE: the monogram here is still typeset in Bodoni Moda (provisional). The studio's own a.e mark exists as a raster
+file; when it is supplied, its mask replaces the typeset one below — the deboss pipeline takes any white-on-black mask.
 """
 import math
 import sys
@@ -26,8 +27,8 @@ TEX.mkdir(parents=True, exist_ok=True)
 
 def masks(w=4096):
     h = int(w * CARD[1] / CARD[0])
-    serif = str(lib.FONTS / "cormorant-garamond-latin-500-normal.ttf")
-    sans = str(lib.FONTS / "inter-latin-500-normal.ttf")
+    serif = str(lib.FONTS / "bodoni-moda-display-500.ttf")
+    sans = str(lib.FONTS / "manrope-500.ttf")
     # deboss height map: monogram
     m = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(m)

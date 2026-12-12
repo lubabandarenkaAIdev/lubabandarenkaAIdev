@@ -27,9 +27,13 @@ FONTS = ROOT / "v3" / "fonts"
 HDRI = Path(bpy.utils.resource_path("LOCAL")) / "datafiles" / "studiolights" / "world"
 
 # approved palette (sRGB hex) — converted to linear for shading
+# Approved and.erbo palette (as used on the studio site): Bordeaux, Creme ivory, Midnight black (ink), Charcoal grey,
+# Flint grey (stone). Old V1/V2 key names stay as aliases so every scene picks up the approved values.
 PALETTE = {
-    "burgundy": "#610C0D", "wine": "#360409", "ivory": "#F1EEE5",
-    "black": "#030303", "charcoal": "#5C5955", "taupe": "#9C9891",
+    "bordeaux": "#390B0E", "ivory": "#F2EEE5", "ink": "#141414", "charcoal": "#55534F", "stone": "#A49F97",
+    "burgundy": "#390B0E", "black": "#141414", "taupe": "#A49F97",
+    # not a brand colour: the shadow tone of Bordeaux, used only inside materials (velvet pile, ink density)
+    "wine": "#24070A",
 }
 
 
@@ -303,7 +307,7 @@ def superellipse_plinth(name, rx, ry, h, n=4.0, bevel=0.035, material=None, loc=
     return o
 
 
-def text_object(body, font="cormorant-garamond-latin-500-italic", size=1.0, extrude=0.08, bevel=0.012, material=None,
+def text_object(body, font="bodoni-moda-display-italic-400", size=1.0, extrude=0.08, bevel=0.012, material=None,
                 loc=(0, 0, 0), rot=(math.radians(90), 0, 0), align="CENTER", spacing=1.0, resolution=24):
     fnt = bpy.data.fonts.load(str(FONTS / f"{font}.ttf"))
     cu = bpy.data.curves.new(f"txt_{body}", "FONT")

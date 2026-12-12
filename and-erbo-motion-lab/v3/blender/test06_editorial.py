@@ -27,9 +27,9 @@ def print_plate(w=4096):
     h = int(w * SPREAD[1] / SPREAD[0])
     im = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(im)
-    serif_i = ImageFont.truetype(str(lib.FONTS / "cormorant-garamond-latin-500-italic.ttf"), int(h * 0.085))
-    serif = ImageFont.truetype(str(lib.FONTS / "cormorant-garamond-latin-400-normal.ttf"), int(h * 0.034))
-    sans = ImageFont.truetype(str(lib.FONTS / "inter-latin-500-normal.ttf"), int(h * 0.017))
+    serif_i = ImageFont.truetype(str(lib.FONTS / "bodoni-moda-display-italic-400.ttf"), int(h * 0.085))
+    serif = ImageFont.truetype(str(lib.FONTS / "bodoni-moda-display-400.ttf"), int(h * 0.034))
+    sans = ImageFont.truetype(str(lib.FONTS / "manrope-500.ttf"), int(h * 0.017))
     L = w * 0.25
     d.text((L, h * 0.43), "The Art", font=serif_i, fill=255, anchor="ms")
     d.text((L, h * 0.53), "of Becoming", font=serif_i, fill=255, anchor="ms")

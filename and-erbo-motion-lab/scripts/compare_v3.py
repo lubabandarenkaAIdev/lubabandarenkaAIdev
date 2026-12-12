@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOARD = ROOT / "previews" / "v2" / "v1-vs-v2-behance.jpg"
 TESTS = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "renders" / "v3" / "tests"
 OUT = ROOT / "previews" / "v3"
-FONT = ROOT / "v3" / "fonts" / "inter-latin-500-normal.ttf"
+FONT = ROOT / "v3" / "fonts" / "manrope-500.ttf"
 TW, TH = 640, 360
 
 # theme: (V1 tile index, V2 tile index, V3 test, which keyframe: 0..3)
