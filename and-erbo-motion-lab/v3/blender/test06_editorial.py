@@ -99,7 +99,7 @@ def look(s):
     s.view_settings.exposure = -1.6
     O["Table"].data.materials.append(lib.stone("polished", "#D9D0C1", name="table_stone"))
     O["Wall"].data.materials.append(lib.plaster("#E4DCCE", tone=0.3, name="wall_plaster"))
-    O["Scarf"].data.materials.append(lib.silk("#4E0A0C", weave_scale=1800, name="scarf_silk")   # same dye as test01: renders as Bordeaux, not mauve)
+    O["Scarf"].data.materials.append(lib.silk("#4E0A0C", weave_scale=1800, name="scarf_silk"))  # same dye as test01: renders as Bordeaux, not mauve
     O["Glass"].data.materials.append(lib.glass("tumbler", rough=0.0))
     O["Cup"].data.materials.append(lib.ceramic("#5A1416", name="cup_glaze"))
     # printed spread: cotton paper + ink plate (ink is darker, slightly smoother, and sits in the felt)
