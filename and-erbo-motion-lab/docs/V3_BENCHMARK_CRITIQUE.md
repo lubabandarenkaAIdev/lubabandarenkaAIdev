@@ -121,3 +121,11 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   2. Frame 1 is a ghost of the falling cloth (also seen in test01 r2): the centred 180° shutter sampled sub-frames before the cache was evaluated.
 - Changes for r2 (needs `REBUILD=1`): scarf on the satin preset, no rest-length change, low drop (7 cm, 8°) across the book edge, 120-frame pre-roll; shared render setup now opens the shutter on the frame (`motion_blur_position = START`), which removes the first-frame ghost in all tests from now on. For the MP4s already rendered with the ghost, frame 1 is dropped at encode.
 - Verdict: NOT YET — book, glass and cup pass; the scarf must pass before the scene counts.
+
+## 01 Photorealistic Silk — motion r2
+
+- 180 frames rendered, 960×540, 32 spp, 30 fps; render 3384 s (≈19 s/frame; the bake was re-done with the 48-frame pre-roll). Frame 1 carried the motion-blur ghost (the shutter fix landed in `lib.py` after this render had started), so it is dropped: the MP4 has 179 frames (5.97 s).
+- Temporal check (frames 2–180): mean step 0.71; jitter median 0.015 / p95 0.075 — no flicker.
+- Against r1: the flat falling sheet is gone — the shot opens on the drape already settling over the drum, then the silk slides off under its own weight and pools on the floor in one continuous take. Dye now reads deep burgundy in the folds (sRGB ≈ 63, 19, 16 in a shaded fold; brand burgundy 97, 12, 13); gloss is lower and the highlights follow the fold ridges like charmeuse.
+- Remaining weak points (for the main films, not blockers for the benchmark): the pooled heap on the floor crinkles into small sharp folds — at final quality it needs more subdivision and a slightly heavier cloth weight; the lit top of the drape still leans warm red under the key light.
+- Verdict: PASS (conditional) — physics, motion and colour now read as filmed fabric at preview quality; floor-pool detail to refine at full resolution.
