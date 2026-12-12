@@ -1,0 +1,31 @@
+{
+  "id": "showcase",
+  "fps": 30,
+  "duration": 900,
+  "bpm": 96,
+  "scenes": {
+    "origin": [0, 80],
+    "direction": [80, 170],
+    "identity": [170, 260],
+    "visual": [260, 350],
+    "motion": [350, 440],
+    "web": [440, 560],
+    "tech": [560, 650],
+    "montage": [650, 780],
+    "end": [780, 900]
+  },
+  "cues": [
+    { "f": 0, "type": "swell", "dur": 80 },
+    { "f": 80, "type": "fabric", "dur": 60 },
+    { "f": 186, "type": "press" },
+    { "f": 170, "type": "sweep", "dur": 60 },
+    { "f": 260, "type": "cut" },
+    { "f": 350, "type": "fabric", "dur": 40 },
+    { "f": 440, "type": "paper", "dur": 30 },
+    { "f": 560, "type": "tick" }, { "f": 575, "type": "tick" }, { "f": 590, "type": "tick" }, { "f": 605, "type": "tick" }, { "f": 620, "type": "tick" }, { "f": 635, "type": "tick" },
+    { "f": 650, "type": "kick" }, { "f": 671, "type": "kick" }, { "f": 692, "type": "kick" }, { "f": 713, "type": "kick" }, { "f": 734, "type": "kick" }, { "f": 755, "type": "kick" },
+    { "f": 780, "type": "cut" },
+    { "f": 792, "type": "resolve", "dur": 108 }
+  ],
+  "groove": { "from": 440, "to": 780, "every": 19 }
+}

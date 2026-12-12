@@ -1,0 +1,20 @@
+node_modules/
+# CRF-10 intermediate masters (100–220 MB each) — regenerate with scripts/render-all.sh
+renders/masters/
+dist/*.zip.tmp
+previews/.tmp/
+.DS_Store
+# The GitHub repository is public: pushing films/stills there would publish them.
+# Renders and previews are delivered as archives (dist/) instead, never committed.
+renders/
+previews/
+dist/
+integration/website-preview/media/
+# soundtracks: regenerate with python3 scripts/audio/synth.py (deterministic) — shipped in the source zip
+assets/audio/*.wav
+assets/audio/*.flac
+__pycache__/
+v3/cache/
+v3/scenes/
+*.blend
+*.blend1

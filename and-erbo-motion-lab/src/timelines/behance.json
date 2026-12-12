@@ -1,0 +1,31 @@
+{
+  "id": "behance",
+  "fps": 30,
+  "duration": 900,
+  "bpm": 72,
+  "scenes": {
+    "title": [0, 96],
+    "concept": [96, 216],
+    "materials": [216, 366],
+    "typography": [366, 486],
+    "composition": [486, 606],
+    "palette": [606, 666],
+    "identity": [666, 756],
+    "system": [756, 816],
+    "end": [816, 900]
+  },
+  "cues": [
+    { "f": 0, "type": "swell", "dur": 96 },
+    { "f": 96, "type": "paper", "dur": 40 },
+    { "f": 106, "type": "tick" }, { "f": 118, "type": "tick" }, { "f": 130, "type": "tick" }, { "f": 142, "type": "tick" },
+    { "f": 216, "type": "fabric", "dur": 80 },
+    { "f": 366, "type": "paper", "dur": 40 },
+    { "f": 486, "type": "fabric", "dur": 50 },
+    { "f": 512, "type": "sweep", "dur": 40 },
+    { "f": 606, "type": "tick" }, { "f": 610, "type": "tick" }, { "f": 614, "type": "tick" }, { "f": 618, "type": "tick" }, { "f": 622, "type": "tick" }, { "f": 626, "type": "tick" },
+    { "f": 676, "type": "press" },
+    { "f": 666, "type": "sweep", "dur": 60 },
+    { "f": 756, "type": "swell", "dur": 60 },
+    { "f": 822, "type": "resolve", "dur": 78 }
+  ]
+}
