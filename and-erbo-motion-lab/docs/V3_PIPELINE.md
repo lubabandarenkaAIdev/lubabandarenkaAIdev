@@ -17,7 +17,7 @@ V1 and V2 are untouched (`src/`, `renders/` of earlier versions, their docs and 
 | Blender | Official `bpy` 5.3.1 module from PyPI (GPL, Blender Foundation) in a local venv; `download.blender.org` is blocked by the network policy, so the standalone binary could not be fetched |
 | Denoiser | Intel Open Image Denoise (CPU) — available |
 | HDRI | Blender's bundled studio HDRIs (CC0) — used only for reflections/ambient, toned to the palette |
-| Fonts | Cormorant Garamond, Inter (OFL), converted from the project's WOFF2 to TTF in `v3/fonts/` |
+| Fonts | Approved typefaces Bodoni Moda (display) and Manrope (text), OFL, static TTF instances in `v3/fonts/` with their licences (the Cormorant/Inter files there are V1/V2 leftovers, no longer used by V3) |
 
 Nothing was bought, no paid API or render farm was used.
 
@@ -57,9 +57,14 @@ Calibration renders of the silk scene (same lights, five settings), sRGB pixel m
 |---|---|---|---|
 | AgX MHC, 0 EV | 216, 97, 88 | 236 | burgundy washes to salmon |
 | AgX MHC, −1 EV | 173, 50, 42 | 216 | still red |
-| **AgX MHC, −2 EV** | **118, 24, 18** | 189 | close to brand burgundy #610C0D (97, 12, 13), stone keeps texture |
+| **AgX MHC, −2 EV** | **118, 24, 18** | 189 | close to the V1/V2 burgundy #610C0D (97, 12, 13), stone keeps texture |
 | Standard, −1 EV | 171, 63, 61 | 255, 255, 231 | highlights clip and shift yellow |
 | Standard, −2 EV | 124, 44, 42 | 207 | burgundy desaturates toward pink |
+
+**Approved identity (12.12):** the brand Bordeaux is **#390B0E** (57, 11, 14), as on the studio site; palette Bordeaux
+#390B0E, Ivory #F2EEE5, Ink #141414, Charcoal #55534F, Stone #A49F97 (`lib.PALETTE`). The calibration above was made
+against #610C0D; the scene dyes chosen since (#4E0A0C silk and lacquer, #3A0A0C glaze) render their shaded folds at
+≈ 63, 19, 16 — already near #390B0E. Every test re-rendered after 12.12 is checked against #390B0E.
 
 Decision: **AgX, look "Medium High Contrast"**, scene exposure −1.6 … −1.9 EV depending on the set (window-lit
 scenes need less). Production renders are 16-bit PNG, display-referred; MP4 is H.264 High, BT.709.
@@ -107,6 +112,6 @@ The `.blend` files can also be opened in the Blender UI (`v3/scenes/`) and rende
 
 ## 8. Monogram
 
-The a.e monogram in V3 is still **typeset** in Cormorant Garamond, exactly as in V1/V2 — the original vector or
-raster file of the logo has not been supplied. The deboss pipeline takes any black-on-white mask: when the original
+The a.e monogram in V3 is still **typeset** (now in Bodoni Moda) — the studio's own mark exists as a raster file
+and has not yet been supplied to this pipeline. The deboss pipeline takes any black-on-white mask: when the original
 file arrives, it replaces the typeset mask in `test02_paper.py → masks()` with no other change.
