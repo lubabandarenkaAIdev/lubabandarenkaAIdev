@@ -115,6 +115,9 @@ def render_setup(samples=128, noise=0.015, preview=False, gpu=False, motion_blur
     # shutter opens on the frame (not centred on it): centred blur on frame 1 sampled the un-simulated cloth before
     # the cache start and left a ghost on the first frame of the cloth tests (benchmark motion r1)
     s.render.motion_blur_position = "START"
+    # resumable sequences: frames already on disk are skipped, so a restarted render continues where it stopped
+    s.render.use_overwrite = False
+    s.render.use_placeholder = False
     s.render.film_transparent = False
     s.render.threads_mode = "AUTO"
     # colour: AgX with a medium-high contrast look keeps the burgundy rich without clipping the ivory highlights

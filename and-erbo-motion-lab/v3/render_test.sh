@@ -21,11 +21,15 @@ ARGS=(--out "$OUT/f_" --res "$RES" --samples "$SPP")
 [ "${GPU:-0}" = 1 ] && ARGS+=(--gpu)
 [ "$FPS" != 30 ] && ARGS+=(--fps "$FPS" --rebuild)
 [ "${REBUILD:-0}" = 1 ] && ARGS+=(--rebuild)
+# resume: a frame cut off by a restart is unreadable — remove it so it is rendered again
+for f in $(ls -t "$OUT"/f_*.png 2>/dev/null | head -2); do
+  "${PY:-/home/user/blender-env/bin/python}" -c "import sys;from PIL import Image;Image.open(sys.argv[1]).load()" "$f" 2>/dev/null || rm -f "$f"
+done
 s=$(date +%s)
 if [ -n "${BLENDER:-}" ]; then
-  "$BLENDER" -b -P "v3/blender/$T.py" -- "${ARGS[@]}" > "$OUT/render.log" 2>&1
+  "$BLENDER" -b -P "v3/blender/$T.py" -- "${ARGS[@]}" >> "$OUT/render.log" 2>&1
 else
-  "${PY:-/home/user/blender-env/bin/python}" "v3/blender/$T.py" "${ARGS[@]}" > "$OUT/render.log" 2>&1
+  "${PY:-/home/user/blender-env/bin/python}" "v3/blender/$T.py" "${ARGS[@]}" >> "$OUT/render.log" 2>&1
 fi
 echo "render $T: $(( $(date +%s) - s ))s" | tee -a "$OUT/render.log"
 # MP4: H.264 High, 4:2:0, CRF 16, BT.709 tags; frames are display-referred (AgX) 16-bit PNG
