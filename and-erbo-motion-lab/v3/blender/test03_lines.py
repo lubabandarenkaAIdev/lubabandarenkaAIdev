@@ -1,7 +1,8 @@
 """
 V3 realism benchmark — Test 03: Sculptural Lines.
-One idea: a line becomes architecture. A Bordeaux satin ribbon falls across a tall arch and settles over its crown under its own
-weight (cloth simulation; r1/r2 used a rigid lacquer band that hung unsupported in the air) — the arch whose silhouette is the same kind of line — a rounded-rectangle profile
+One idea: a line becomes architecture. A roll of Bordeaux satin ribbon rolls across the floor and through a tall arch, unwinding as
+it goes and laying the ribbon flat behind it (rolling without slip; r1/r2 used a rigid band hanging unsupported in the
+air) — the arch is the same kind of line — a rounded-rectangle profile
 swept along a G2 arch spine — in honed ivory stone. Contact with the floor, soft key light, slow controlled orbit.
 """
 import math
@@ -30,26 +31,65 @@ def sim(s):
     arch.location = (0.35, 0.9, 0.0)
     arch.rotation_euler = (0, 0, math.radians(-12))
 
-    # ── the ribbon (r3 physics): a long satin ribbon is dropped across the arch's crown and settles over it under
-    # its own weight — both tails fall along the legs and pool on the floor. r1/r2 used a rigid lacquer band drawn
-    # along a curve; it hung in the air with no support, which no viewer believes.
-    # collisions need a mesh: bake the swept curve into geometry (same shape, now a collider)
-    bpy.ops.object.select_all(action="DESELECT")
-    arch.select_set(True)
-    bpy.context.view_layer.objects.active = arch
-    bpy.ops.object.convert(target="MESH")
-    arch = bpy.context.view_layer.objects.active
-    for p in arch.data.polygons:
-        p.use_smooth = True
-    lib.collider(arch, friction=4)
-    lib.collider(cove, friction=6)
-    top = H * 0.8 + R * 0.95 + 0.12
-    ang = math.radians(90 - 12)                       # across the arch plane (the arch is turned -12°)
-    off = 0.18                                        # slightly off-centre: one tail longer, the drape is not symmetric
-    ribbon = lib.cloth_sheet("Ribbon", size=(5.0, 0.12), cuts=(300, 6), kind="satin", frames=(1, s.frame_end),
-                             loc=(0.35 + off * math.cos(ang), 0.9 + off * math.sin(ang), top + 0.55),
-                             rot=(0, 0, ang), thickness=0.0015)
-    ribbon.modifiers["Cloth"].settings.time_scale = 0.55   # slow motion: the fall is the shot
+    # ── the ribbon (r4, client direction): a roll of satin ribbon rolls across the floor, through the arch, and
+    # unwinds as it goes — the ribbon is laid flat on the floor behind it. Rolling without slip: the roll turns by
+    # exactly ds / r for every ds it travels, and its radius shrinks as ribbon leaves it (r² = r0² − t·s/π).
+    # r1/r2 used a rigid lacquer band in the air that passed through the arch; r3 a dropped cloth that bounced.
+    W_R, T_R, RC = 0.2, 0.008, 0.06                   # wide double-faced satin on a card core (reads at arch scale)
+    C = (0.35, 0.9)
+    d = (math.cos(math.radians(78)), math.sin(math.radians(78)))   # across the arch plane
+    S = (C[0] + 1.5 * d[0], C[1] + 1.5 * d[1])
+    L = 2.9                                           # metres laid: the roll comes to rest just in front of the arch
+    E = (S[0] - L * d[0], S[1] - L * d[1])
+    r0 = math.sqrt(RC * RC + L * T_R / math.pi)
+    F = s.frame_end
+    # travel: a push, then friction slows it — ease-out over the shot, at rest for the last 20 frames
+    def travel(f):
+        u = min(max((f - 1) / (F - 20 - 1), 0.0), 1.0)
+        return L * (1 - (1 - u) ** 2.2)
+    # laid ribbon: a flat curve S→E revealed up to the contact point
+    prof = lib.profile_rounded_rect("RibbonProfile", W_R, T_R * 0.5, 0.0008)
+    laid = lib.nurbs("Ribbon", [(S[0], S[1], T_R * 0.25), (E[0], E[1], T_R * 0.25)], order=2, profile=prof, resolution=2)
+    laid.data.twist_mode = "Z_UP"
+    laid.data.splines[0].points[0].tilt = laid.data.splines[0].points[1].tilt = math.pi / 2
+    cu = laid.data
+    cu.bevel_factor_mapping_end = "SPLINE"
+    # the roll: wound ribbon (cylinder whose radius shrinks) on a card core, axis horizontal, across the path
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=1.0, depth=W_R)
+    roll = bpy.context.object
+    roll.name = "Roll"
+    bv = roll.modifiers.new("Edge", "BEVEL")
+    bv.width, bv.segments, bv.limit_method = 0.0012, 3, "ANGLE"
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=RC, depth=W_R * 1.04)
+    core = bpy.context.object
+    core.name = "Core"
+    for o in (roll, core):
+        for p in o.data.polygons:
+            p.use_smooth = True
+    heading = math.atan2(-d[1], -d[0])
+    theta = 0.0
+    prev = 0.0
+    for f in range(1, F + 1):
+        sx = travel(f)
+        r = math.sqrt(max(r0 * r0 - T_R * sx / math.pi, RC * RC))
+        theta += (sx - prev) / ((r + math.sqrt(max(r0 * r0 - T_R * prev / math.pi, RC * RC))) / 2)
+        prev = sx
+        x, y = S[0] - sx * d[0], S[1] - sx * d[1]
+        for o, rad in ((roll, r), (core, None)):
+            o.location = (x, y, r)
+            # cylinder axis is local Z: lay it horizontal, across the direction of travel, then spin about it
+            o.rotation_euler = (math.pi / 2, theta, heading)    # Rx lays the axis along −Y; Rz(heading) turns it across the path
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("rotation_euler", frame=f)
+            if rad is not None:
+                o.scale = (rad, rad, 1.0)
+                o.keyframe_insert("scale", frame=f)
+        cu.bevel_factor_end = max(sx / L, 0.0005)
+        cu.keyframe_insert("bevel_factor_end", frame=f)
+    for o in (roll, core, cu):
+        for fc in lib.iter_fcurves(o.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
 
     # a low ceramic vessel echoes the arch curve: lathe of a Catmull-Rom profile (open rim, real wall thickness)
     vo = lib.lathe("Vessel", [(0.0, 0.0), (0.15, 0.0), (0.2, 0.035), (0.215, 0.15), (0.17, 0.3), (0.1, 0.4), (0.088, 0.445), (0.098, 0.47)],
@@ -63,14 +103,22 @@ def look(s):
     s.view_settings.exposure = -1.8          # calibrated (see test01): burgundy stays burgundy, stone keeps texture
     O["Cove"].data.materials.append(lib.plaster("#E8E1D4", tone=0.28, name="cove"))
     O["Arch"].data.materials.append(lib.stone("matte", "#E4DCCD", name="arch_stone"))
-    O["Ribbon"].data.materials.append(lib.silk("#4E0A0C", weave_scale=2200, name="ribbon_satin"))
+    satin = lib.silk("#4E0A0C", weave_scale=2200, name="ribbon_satin")
+    O["Ribbon"].data.materials.append(satin)
+    O["Roll"].data.materials.append(satin)
+    O["Core"].data.materials.append(lib.paper("ivory", name="card_core"))
     O["Vessel"].data.materials.append(lib.ceramic("ivory"))
     lib.studio(key=(-2.8, -2.4, 3.2), target=(0, 0.5, 0.9), key_power=520, fill_power=60, rim_power=380, rim=(2.6, 2.8, 2.6), key_size=(3.0, 2.0))
 
     cam = lib.camera((0, -6, 1.4), focal=50, fstop=4.0)
-    cam.data.dof.focus_object = lib.empty("Focus", (0.2, 0.4, 0.9))
+    cam.data.dof.focus_object = O["Roll"]          # focus rides with the rolling ribbon
     lib.follow_path(cam, [(-3.4, -5.0, 1.0), (-1.9, -5.8, 1.25), (-0.2, -6.1, 1.45), (1.5, -5.7, 1.6), (2.6, -4.9, 1.7)], (1, s.frame_end),
                     target=lib.empty("Aim", (0.1, 0.4, 0.95)))
+    # the aim drifts down from the arch to where the roll comes to rest, so the roll stays in frame
+    aim = bpy.data.objects["Aim"]
+    aim.keyframe_insert("location", frame=1)
+    aim.location = (0.0, -0.4, 0.35)
+    aim.keyframe_insert("location", frame=s.frame_end)
 
 
 lib.staged("test03_lines", sim, look, A, fps=int(A["fps"] or 30), seconds=6, samples=128)

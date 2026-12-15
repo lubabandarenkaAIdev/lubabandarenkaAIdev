@@ -30,8 +30,10 @@ def sim(s):
     # r3 physics: silk on stone has little grip (friction 3, was 8 — the high value glued the cloth to the drum's
     # vertical wall after it slid); the sheet drops centred so it drapes evenly and stays, instead of sliding off
     lib.collider(plinth, friction=3)
-    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.0, 0.0, 1.15),
-                           rot=(0, 0, math.radians(18)), kind="silk", frames=(-60, F))
+    # r4 (client direction): the silk falls onto the drum's edge — half of it lands on the top, half overhangs — and
+    # its own weight drags it over the edge and down the side onto the floor, all inside the shot
+    silk = lib.cloth_sheet("Silk", size=(1.15, 0.95), cuts=110, loc=(0.42, -0.05, 1.12),
+                           rot=(math.radians(-3), math.radians(4), math.radians(14)), kind="silk", frames=(-6, F))
     silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
     bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
     tb = bpy.context.object
