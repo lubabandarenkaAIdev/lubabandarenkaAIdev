@@ -153,3 +153,16 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
 - Test bake (498 s) and two 16-spp stills (frames 1 and 170): the title spread now reads clearly — "The Art / of Becoming" in Bodoni Moda, body copy in Manrope — but the smaller scarf slid off the book and crumpled into the same crepe "bark" as r1.
 - Decision: the scarf is removed from this test. After three cloth attempts it either crumpled, covered the title, or kept rippling, and each attempt costs a 2–3 h render on this CPU. Fabric realism is already benchmarked (and passed) in test01; the subject of test06 is the printed book with real light, glass and lacquer. A pinned, hand-placed drape is planned for the main films instead of a free drop.
 - r3 full render (book + glass + cup) queued after test05 r3.
+
+## 02 Physical Typography — motion r2 (approved identity)
+
+- 180 frames, render 3557 s across several container restarts (resumed from the last complete frame each time). Temporal check: mean step 0.62, max 0.92; jitter median 0.011 / p95 0.026 — no flicker.
+- Now in the approved identity: monogram typeset in Bodoni Moda, the letterpress line in Manrope, table dye #240306 (deep Bordeaux shadow tone).
+- The deboss reads as before — a real pressed impression with a lit and a shadowed shoulder.
+- Remaining: the velvet table still renders lighter than intended (≈ 105, 55, 54 sRGB in the lit corner — the pile sheen lifts it); the ink line reads grey rather than Bordeaux at this density. Both are colour, not form, and are noted for the main films.
+- Verdict: PASS (deboss, motion, identity); colour refinements carried forward.
+
+## Preview showreel (benchmark montage)
+
+- `scripts/showreel_v3.py` cuts the four accepted shots — 03 lines, 01 silk (r2), 04 light, 02 paper (r2) — between a title and an end card set in Bodoni Moda + Manrope on Creme ivory, scored with the studio's own synthesised track (`assets/audio/behance.flac`). 29.97 s, 960×540, hard cuts, nothing upscaled.
+- Tests 05 and 06 are not in the reel: their r3 renders were still in the queue when the reel was cut.
