@@ -145,7 +145,7 @@ def output(path, still=False):
     s.render.filepath = path
 
 
-def world(hdri="studio", strength=0.35, rotation=0.0, tint="#F1EEE5", tint_mix=0.4):
+def world(hdri="studio", strength=0.35, rotation=0.0, tint="ivory", tint_mix=0.4):
     """studio HDRI (CC0, bundled with Blender) for natural reflections, toned toward the palette and kept low:
     the area lights do the modelling, the HDRI only gives reflections and ambient fill."""
     w = bpy.data.worlds.new("World")
@@ -616,7 +616,7 @@ def lacquer(color="burgundy", name="lacquer"):
     return m
 
 
-def glass(name="glass", rough=0.0, tint="#F1EEE5", tint_amount=0.08):
+def glass(name="glass", rough=0.0, tint="ivory", tint_amount=0.08):
     m, g, p = _mat(name)
     p.inputs["Base Color"].default_value = mix("#FFFFFF", tint, tint_amount)
     p.inputs["Transmission Weight"].default_value = 1.0

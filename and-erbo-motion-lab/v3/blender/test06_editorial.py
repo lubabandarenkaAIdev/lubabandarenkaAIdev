@@ -90,7 +90,7 @@ def sim(s):
 def look(s):
     F = s.frame_end
     O = bpy.data.objects
-    lib.world("interior", strength=0.12, rotation=math.radians(150), tint="#F1EEE5", tint_mix=0.5)
+    lib.world("interior", strength=0.12, rotation=math.radians(150), tint="ivory", tint_mix=0.5)
     s.view_settings.exposure = -1.6
     O["Table"].data.materials.append(lib.stone("polished", "#D9D0C1", name="table_stone"))
     O["Wall"].data.materials.append(lib.plaster("#E4DCCE", tone=0.3, name="wall_plaster"))

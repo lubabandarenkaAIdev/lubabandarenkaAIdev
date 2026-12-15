@@ -55,7 +55,7 @@ def sim(s):
 def look(s):
     F = s.frame_end
     O = bpy.data.objects
-    lib.world("interior", strength=0.10, rotation=math.radians(200), tint="#F1EEE5", tint_mix=0.5)
+    lib.world("interior", strength=0.10, rotation=math.radians(200), tint="ivory", tint_mix=0.5)
     s.view_settings.exposure = -0.7
     O["Cove"].data.materials.append(lib.plaster("#E9E2D6", tone=0.22, name="ledge_plaster"))
     O["Vessel"].data.materials.append(lib.ceramic("#3A0A0C", name="glazed_burgundy"))
