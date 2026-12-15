@@ -29,27 +29,31 @@ def sim(s):
     arch_prof = lib.profile_rounded_rect("ArchProfile", 0.16, 0.24, 0.035)
     arch = lib.nurbs("Arch", spine, order=4, profile=arch_prof, resolution=48)
     arch.location = (0.35, 0.9, 0.0)
-    arch.rotation_euler = (0, 0, math.radians(-12))
+    arch.rotation_euler = (0, 0, math.radians(50))     # r5: turned so the ribbon's path crosses the frame diagonally
 
     # ── the ribbon (r4, client direction): a roll of satin ribbon rolls across the floor, through the arch, and
     # unwinds as it goes — the ribbon is laid flat on the floor behind it. Rolling without slip: the roll turns by
     # exactly ds / r for every ds it travels, and its radius shrinks as ribbon leaves it (r² = r0² − t·s/π).
     # r1/r2 used a rigid lacquer band in the air that passed through the arch; r3 a dropped cloth that bounced.
-    W_R, T_R, RC = 0.2, 0.008, 0.06                   # wide double-faced satin on a card core (reads at arch scale)
+    # r5 (client notes): the ribbon is already wound on a round spool at frame 1 — a narrow ribbon on a large,
+    # clearly round roll (r4's wide band on a small radius read as a square block); the path runs diagonally across
+    # the frame from front-left, through the arch, away from camera (r4 ran straight at camera and read as falling)
+    W_R, RC, r0 = 0.075, 0.045, 0.13                  # ribbon width, card core radius, full roll radius
+    T_V = 0.003                                       # thickness of the ribbon as laid on the floor
     C = (0.35, 0.9)
-    d = (math.cos(math.radians(78)), math.sin(math.radians(78)))   # across the arch plane
-    S = (C[0] + 1.5 * d[0], C[1] + 1.5 * d[1])
-    L = 2.9                                           # metres laid: the roll comes to rest just in front of the arch
+    d = (math.cos(math.radians(220)), math.sin(math.radians(220)))  # the roll travels along −d (through the arch)
+    S = (C[0] + 1.6 * d[0], C[1] + 1.6 * d[1])
+    L = 2.7                                           # metres laid: the roll comes to rest a metre behind the arch
     E = (S[0] - L * d[0], S[1] - L * d[1])
-    r0 = math.sqrt(RC * RC + L * T_R / math.pi)
+    T_R = math.pi * (r0 * r0 - 0.075 ** 2) / L         # winding pitch: a few turns are still on the roll when it stops
     F = s.frame_end
     # travel: a push, then friction slows it — ease-out over the shot, at rest for the last 20 frames
     def travel(f):
         u = min(max((f - 1) / (F - 20 - 1), 0.0), 1.0)
         return L * (1 - (1 - u) ** 2.2)
     # laid ribbon: a flat curve S→E revealed up to the contact point
-    prof = lib.profile_rounded_rect("RibbonProfile", W_R, T_R * 0.5, 0.0008)
-    laid = lib.nurbs("Ribbon", [(S[0], S[1], T_R * 0.25), (E[0], E[1], T_R * 0.25)], order=2, profile=prof, resolution=2)
+    prof = lib.profile_rounded_rect("RibbonProfile", W_R, T_V, 0.0008)
+    laid = lib.nurbs("Ribbon", [(S[0], S[1], T_V * 0.5), (E[0], E[1], T_V * 0.5)], order=2, profile=prof, resolution=2)
     laid.data.twist_mode = "Z_UP"
     laid.data.splines[0].points[0].tilt = laid.data.splines[0].points[1].tilt = math.pi / 2
     cu = laid.data
@@ -59,7 +63,7 @@ def sim(s):
     roll = bpy.context.object
     roll.name = "Roll"
     bv = roll.modifiers.new("Edge", "BEVEL")
-    bv.width, bv.segments, bv.limit_method = 0.0012, 3, "ANGLE"
+    bv.width, bv.segments, bv.limit_method = 0.004, 4, "ANGLE"
     bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=RC, depth=W_R * 1.04)
     core = bpy.context.object
     core.name = "Core"
@@ -94,7 +98,7 @@ def sim(s):
     # a low ceramic vessel echoes the arch curve: lathe of a Catmull-Rom profile (open rim, real wall thickness)
     vo = lib.lathe("Vessel", [(0.0, 0.0), (0.15, 0.0), (0.2, 0.035), (0.215, 0.15), (0.17, 0.3), (0.1, 0.4), (0.088, 0.445), (0.098, 0.47)],
                    wall=0.008)
-    vo.location = (-0.75, 0.25, 0.0)
+    vo.location = (-1.05, 0.95, 0.0)
 
 
 def look(s):
@@ -113,11 +117,11 @@ def look(s):
     cam = lib.camera((0, -6, 1.4), focal=50, fstop=4.0)
     cam.data.dof.focus_object = O["Roll"]          # focus rides with the rolling ribbon
     lib.follow_path(cam, [(-3.4, -5.0, 1.0), (-1.9, -5.8, 1.25), (-0.2, -6.1, 1.45), (1.5, -5.7, 1.6), (2.6, -4.9, 1.7)], (1, s.frame_end),
-                    target=lib.empty("Aim", (0.1, 0.4, 0.95)))
+                    target=lib.empty("Aim", (-0.1, 0.4, 0.95)))
     # the aim drifts down from the arch to where the roll comes to rest, so the roll stays in frame
     aim = bpy.data.objects["Aim"]
     aim.keyframe_insert("location", frame=1)
-    aim.location = (0.0, -0.4, 0.35)
+    aim.location = (0.55, 1.0, 0.75)
     aim.keyframe_insert("location", frame=s.frame_end)
 
 
