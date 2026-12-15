@@ -515,12 +515,12 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     p.inputs["Roughness"].default_value = 0.46
     p.inputs["Specular IOR Level"].default_value = 0.4
     p.inputs["Anisotropic"].default_value = 0.6
-    p.inputs["Sheen Weight"].default_value = 0.3
-    p.inputs["Sheen Roughness"].default_value = 0.35
-    p.inputs["Sheen Tint"].default_value = mix(color, "#B5706B", 0.4)
-    p.inputs["Subsurface Weight"].default_value = 0.06
-    p.inputs["Subsurface Radius"].default_value = (0.9, 0.2, 0.12)
-    p.inputs["Subsurface Scale"].default_value = 0.004
+    # r3 ("red jelly" in the r2 reel): subsurface made the folds glow from inside like gel — a 0.1 mm silk sheet
+    # does not scatter light in its body, so it is off; the fibre sheen carries the fabric read instead
+    p.inputs["Sheen Weight"].default_value = 0.55
+    p.inputs["Sheen Roughness"].default_value = 0.5
+    p.inputs["Sheen Tint"].default_value = mix(color, "#8A3A3C", 0.45)
+    p.inputs["Subsurface Weight"].default_value = 0.0
     uv = _coord(g, "UV")
     # tangent along U for anisotropy
     tg = g.add("ShaderNodeTangent", _direction_type="UV_MAP")
