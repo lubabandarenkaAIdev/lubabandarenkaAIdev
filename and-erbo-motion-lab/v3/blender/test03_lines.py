@@ -1,7 +1,7 @@
 """
 V3 realism benchmark — Test 03: Sculptural Lines.
-One idea: a line becomes architecture. A burgundy lacquer ribbon draws itself through space on a curvature-continuous
-NURBS path (order 5), sweeps past a tall arch whose silhouette is the same kind of line — a rounded-rectangle profile
+One idea: a line becomes architecture. A Bordeaux satin ribbon falls across a tall arch and settles over its crown under its own
+weight (cloth simulation; r1/r2 used a rigid lacquer band that hung unsupported in the air) — the arch whose silhouette is the same kind of line — a rounded-rectangle profile
 swept along a G2 arch spine — in honed ivory stone. Contact with the floor, soft key light, slow controlled orbit.
 """
 import math
@@ -30,24 +30,26 @@ def sim(s):
     arch.location = (0.35, 0.9, 0.0)
     arch.rotation_euler = (0, 0, math.radians(-12))
 
-    # ── the ribbon: a flat lacquer band drawing itself ──
-    rib_prof = lib.profile_rounded_rect("RibbonProfile", 0.11, 0.009, 0.004)
-    rpts = [(-2.6, -1.2, 0.02), (-1.7, -0.9, 0.05), (-0.9, -0.2, 0.45), (-0.3, 0.6, 1.25), (0.35, 1.05, 1.9),
-            (1.1, 0.85, 1.6), (1.35, 0.1, 0.9), (0.9, -0.5, 0.35), (0.2, -0.75, 0.04), (-0.6, -0.65, 0.02)]
-    ribbon = lib.nurbs("Ribbon", rpts, order=5, profile=rib_prof, resolution=96)
-    ribbon.data.twist_mode = "MINIMUM"
-    ribbon.data.twist_smooth = 4.0
-    cu = ribbon.data
-    cu.bevel_factor_mapping_end = "SPLINE"
-    cu.bevel_factor_end = 0.14          # the line is already entering frame at the first frame (motion review r1)
-    cu.keyframe_insert("bevel_factor_end", frame=1)
-    cu.bevel_factor_end = 1.0
-    cu.keyframe_insert("bevel_factor_end", frame=int(s.frame_end * 0.78))
-    for fc in lib.iter_fcurves(cu.animation_data.action):
-        for kp in fc.keyframe_points:
-            kp.interpolation = "BEZIER"
-            kp.easing = "EASE_IN_OUT"
-            kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+    # ── the ribbon (r3 physics): a long satin ribbon is dropped across the arch's crown and settles over it under
+    # its own weight — both tails fall along the legs and pool on the floor. r1/r2 used a rigid lacquer band drawn
+    # along a curve; it hung in the air with no support, which no viewer believes.
+    # collisions need a mesh: bake the swept curve into geometry (same shape, now a collider)
+    bpy.ops.object.select_all(action="DESELECT")
+    arch.select_set(True)
+    bpy.context.view_layer.objects.active = arch
+    bpy.ops.object.convert(target="MESH")
+    arch = bpy.context.view_layer.objects.active
+    for p in arch.data.polygons:
+        p.use_smooth = True
+    lib.collider(arch, friction=4)
+    lib.collider(cove, friction=6)
+    top = H * 0.8 + R * 0.95 + 0.12
+    ang = math.radians(90 - 12)                       # across the arch plane (the arch is turned -12°)
+    off = 0.18                                        # slightly off-centre: one tail longer, the drape is not symmetric
+    ribbon = lib.cloth_sheet("Ribbon", size=(5.0, 0.12), cuts=(300, 6), kind="satin", frames=(1, s.frame_end),
+                             loc=(0.35 + off * math.cos(ang), 0.9 + off * math.sin(ang), top + 0.55),
+                             rot=(0, 0, ang), thickness=0.0015)
+    ribbon.modifiers["Cloth"].settings.time_scale = 0.55   # slow motion: the fall is the shot
 
     # a low ceramic vessel echoes the arch curve: lathe of a Catmull-Rom profile (open rim, real wall thickness)
     vo = lib.lathe("Vessel", [(0.0, 0.0), (0.15, 0.0), (0.2, 0.035), (0.215, 0.15), (0.17, 0.3), (0.1, 0.4), (0.088, 0.445), (0.098, 0.47)],
@@ -61,7 +63,7 @@ def look(s):
     s.view_settings.exposure = -1.8          # calibrated (see test01): burgundy stays burgundy, stone keeps texture
     O["Cove"].data.materials.append(lib.plaster("#E8E1D4", tone=0.28, name="cove"))
     O["Arch"].data.materials.append(lib.stone("matte", "#E4DCCD", name="arch_stone"))
-    O["Ribbon"].data.materials.append(lib.lacquer("burgundy", name="ribbon_lacquer"))
+    O["Ribbon"].data.materials.append(lib.silk("#4E0A0C", weave_scale=2200, name="ribbon_satin"))
     O["Vessel"].data.materials.append(lib.ceramic("ivory"))
     lib.studio(key=(-2.8, -2.4, 3.2), target=(0, 0.5, 0.9), key_power=520, fill_power=60, rim_power=380, rim=(2.6, 2.8, 2.6), key_size=(3.0, 2.0))
 

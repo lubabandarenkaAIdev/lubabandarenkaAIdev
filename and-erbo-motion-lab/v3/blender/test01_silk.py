@@ -24,16 +24,18 @@ def sim(s):
     F = s.frame_end
     cove = lib.cyclorama(radius=2.6)
     cove.name = "Cove"
-    lib.collider(cove, friction=10)
+    lib.collider(cove, friction=5)
     # a turned drum (near-circular superellipse) reads as a sculptural pedestal, not a soft box
     plinth = lib.superellipse_plinth("Plinth", 0.3, 0.3, 0.78, n=2.15, bevel=0.012)
-    lib.collider(plinth, friction=8)
-    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.06, -0.02, 1.4),
-                           rot=(math.radians(4), math.radians(-6), math.radians(18)), kind="silk", frames=(-48, F))
+    # r3 physics: silk on stone has little grip (friction 3, was 8 — the high value glued the cloth to the drum's
+    # vertical wall after it slid); the sheet drops centred so it drapes evenly and stays, instead of sliding off
+    lib.collider(plinth, friction=3)
+    silk = lib.cloth_sheet("Silk", size=(1.25, 1.05), cuts=110, loc=(0.0, 0.0, 1.15),
+                           rot=(0, 0, math.radians(18)), kind="silk", frames=(-60, F))
     silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
     bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
     tb = bpy.context.object
-    tb.field.strength, tb.field.size, tb.field.flow = 1.4, 0.6, 0.5
+    tb.field.strength, tb.field.size, tb.field.flow = 0.35, 0.8, 0.5     # r3: a breath, not a push
 
 
 def look(s):

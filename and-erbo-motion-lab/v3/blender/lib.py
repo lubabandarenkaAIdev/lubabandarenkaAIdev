@@ -512,9 +512,9 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     p.inputs["Base Color"].default_value = col(color)
     # deep body colour + a bright, narrow anisotropic highlight is what reads as silk; a strong pale sheen
     # washes burgundy out to salmon (seen in benchmark 1a), so sheen stays low and tinted toward the dye itself
-    p.inputs["Roughness"].default_value = 0.37
-    p.inputs["Specular IOR Level"].default_value = 0.5
-    p.inputs["Anisotropic"].default_value = 0.8
+    p.inputs["Roughness"].default_value = 0.46
+    p.inputs["Specular IOR Level"].default_value = 0.4
+    p.inputs["Anisotropic"].default_value = 0.6
     p.inputs["Sheen Weight"].default_value = 0.3
     p.inputs["Sheen Roughness"].default_value = 0.35
     p.inputs["Sheen Tint"].default_value = mix(color, "#B5706B", 0.4)
@@ -540,7 +540,7 @@ def silk(color="burgundy", weave_scale=900.0, name="silk"):
     g.link(a.outputs[0], b.inputs[0])
     g.link(slub.outputs["Fac"], b.inputs[2])
     g.link(_bump(g, b.outputs[0], 0.18, 0.0004), p.inputs["Normal"])
-    _rough_var(g, p, 0.37, 0.05, 4.0, "UV")
+    _rough_var(g, p, 0.46, 0.05, 4.0, "UV")       # r3: broader, softer sheen — 0.31/0.37 read as latex
     return m
 
 
@@ -732,7 +732,8 @@ def cloth_sheet(name, size=(1.6, 1.6), cuts=90, loc=(0, 0, 1.2), rot=(0, 0, 0), 
                 frames=(1, 150), thickness=0.0012, pin_group=None):
     """A real cloth simulation (mass, tension, bending, air drag, self-collision) — silk is light and falls slowly,
     folds into fine soft ridges; heavier fabrics get more mass and bending stiffness."""
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=cuts, y_subdivisions=cuts, size=1)
+    cx, cy = cuts if isinstance(cuts, tuple) else (cuts, cuts)     # a tuple for long strips (ribbons)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=cx, y_subdivisions=cy, size=1)
     o = bpy.context.object
     o.name = name
     o.scale = (size[0], size[1], 1)
@@ -744,7 +745,9 @@ def cloth_sheet(name, size=(1.6, 1.6), cuts=90, loc=(0, 0, 1.2), rot=(0, 0, 0), 
     cl = o.modifiers.new("Cloth", "CLOTH")
     st = cl.settings
     presets = {
-        "silk": dict(mass=0.15, air=1.2, tension=5, compression=5, shear=5, bending=0.05, qual=12),
+        # silk r3: compression 5 let the sheet crumple into foil-like crinkles on contact; real charmeuse resists
+        # compression and folds in soft rolls (higher compression + a little more bending)
+        "silk": dict(mass=0.18, air=1.2, tension=15, compression=15, shear=5, bending=0.12, qual=12),
         "satin": dict(mass=0.25, air=1.0, tension=10, compression=10, shear=8, bending=0.15, qual=10),
         "velvet": dict(mass=0.45, air=0.8, tension=15, compression=15, shear=12, bending=1.0, qual=8),
     }[kind]
