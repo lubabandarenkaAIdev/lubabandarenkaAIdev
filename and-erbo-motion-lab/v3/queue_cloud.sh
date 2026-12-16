@@ -22,6 +22,7 @@ job() {  # test, revision tag, rebuild-on-first-start
   [ -e "$D/$T.mp4" ] && [ "$(ls "$D"/f_*.png | wc -l)" -ge 150 ] && touch "$Q/$T.$R.done"
 }
 job test02_paper r2 0
+job test01_silk r5 0
 job test05_transition r3 1
 job test06_editorial r3 1
 echo "QUEUE DONE $(date +%T)"
