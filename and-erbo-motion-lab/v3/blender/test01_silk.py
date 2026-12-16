@@ -29,15 +29,38 @@ def sim(s):
     plinth = lib.superellipse_plinth("Plinth", 0.3, 0.3, 0.78, n=2.15, bevel=0.012)
     # r3 physics: silk on stone has little grip (friction 3, was 8 — the high value glued the cloth to the drum's
     # vertical wall after it slid); the sheet drops centred so it drapes evenly and stays, instead of sliding off
-    lib.collider(plinth, friction=3)
+    lib.collider(plinth, friction=2.5)
     # r4 (client direction): the silk falls onto the drum's edge — half of it lands on the top, half overhangs — and
     # its own weight drags it over the edge and down the side onto the floor, all inside the shot
-    silk = lib.cloth_sheet("Silk", size=(1.15, 0.95), cuts=110, loc=(0.42, -0.05, 1.12),
-                           rot=(math.radians(-3), math.radians(4), math.radians(14)), kind="silk", frames=(-6, F))
-    silk.modifiers["Cloth"].settings.time_scale = 0.42      # slow-motion fall (as if shot at ~70 fps)
+    # r6 (client note): it falls from above and goes straight over the side — most of the sheet is outside the
+    # drum's edge, so it never rests on the top; pre-roll so frame 1 already shows a falling, rippling sheet
+    # r7: the silk is let go from two corners (as from a hand): it hangs first, so it falls with real gravity folds
+    # instead of as a flat plane; held upright above the drum's edge, most of it outside, so it goes over the side
+    silk = lib.cloth_sheet("Silk", size=(1.15, 0.95), cuts=110, loc=(0.46, 0.02, 1.62),
+                           rot=(math.radians(90), 0, math.radians(22)), kind="silk", frames=(-4, F))
+    silk.modifiers["Cloth"].settings.bending_stiffness = 0.8    # larger, rounder folds on the floor, no crinkles
+    vs = silk.data.vertices
+    wz = lambda v: (silk.matrix_world @ v.co).z
+    top = max(wz(v) for v in vs)
+    edge = [v for v in vs if wz(v) > top - 1e-4]
+    corners = [min(edge, key=lambda v: v.co.x).index, max(edge, key=lambda v: v.co.x).index]
+    for v in vs:      # a slight out-of-plane wave so the gathered silk buckles into folds instead of staying planar
+        v.co.z += 0.012 * math.sin(v.co.x * 11.0) * math.cos(v.co.y * 5.0)
+    silk.modifiers["Cloth"].settings.air_damping = 2.5
+    # soften the sub-centimetre crinkles a fast floor contact leaves (charmeuse folds in rolls, not creases)
+    sm = silk.modifiers.new("SoftFolds", "CORRECTIVE_SMOOTH")
+    sm.factor, sm.iterations, sm.smooth_type = 0.7, 8, "LENGTH_WEIGHTED"
+    silk.modifiers.move(silk.modifiers.find("SoftFolds"), 1)
+    lib.cloth_prehang(silk, corners, frames=70, gather=0.3)
+    silk.modifiers["Cloth"].settings.time_scale = 0.55      # slow-motion fall (as if shot at ~70 fps)
     bpy.ops.object.effector_add(type="TURBULENCE", location=(-1.0, -0.6, 0.9))   # faint draught → secondary motion
     tb = bpy.context.object
     tb.field.strength, tb.field.size, tb.field.flow = 0.35, 0.8, 0.5     # r3: a breath, not a push
+    # the draught is a little stronger while the silk is in the air, then settles
+    for fr, v in ((-4, 1.0), (12, 1.0), (26, 0.35)):
+        tb.field.strength = v
+        tb.field.keyframe_insert("strength", frame=fr)
+    tb.field.strength = 0.35
 
 
 def look(s):
@@ -49,7 +72,7 @@ def look(s):
     s.view_settings.exposure = -1.8
     O["Cove"].data.materials.append(lib.plaster("#CFC6B8", tone=0.25, name="cove_plaster"))
     O["Plinth"].data.materials.append(lib.stone("matte", "#C9BCAA", name="travertine"))
-    O["Silk"].data.materials.append(lib.silk("#4E0A0C", weave_scale=1400))
+    O["Silk"].data.materials.append(lib.silk("#3E080B", weave_scale=1400))
     # key from the side and slightly behind so every fold gets a lit flank and a shadowed flank; 1:6 fill ratio
     lib.studio(key=(-2.6, -0.5, 2.9), target=(0, 0, 0.75), key_power=240, fill_power=35, rim_power=300,
                rim=(2.0, 2.2, 1.8), key_size=(2.2, 1.4), key_spread=45)

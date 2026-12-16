@@ -778,6 +778,54 @@ def cloth_sheet(name, size=(1.6, 1.6), cuts=90, loc=(0, 0, 1.2), rot=(0, 0, 0), 
     return o
 
 
+def cloth_prehang(o, pins, frames=70, gather=0.0):
+    """Give a cloth sheet a natural starting shape: hang it from the given pinned vertices for `frames` frames, then
+    store the hung shape as a shape key the simulation starts from (the flat grid stays the rest shape). A flat
+    sheet falling through the air reads as CG; a sheet let go from a hand already has gravity folds."""
+    s = bpy.context.scene
+    cl = next(m for m in o.modifiers if m.type == "CLOTH")
+    others = [m for m in o.modifiers if m.name != cl.name and m.show_viewport]
+    for m in others:
+        m.show_viewport = False
+    vg = o.vertex_groups.new(name="Hold")
+    vg.add(list(pins), 1.0, "REPLACE")
+    st = cl.settings
+    keep_vg, keep_ts = st.vertex_group_mass, st.time_scale
+    keep_fr = (cl.point_cache.frame_start, cl.point_cache.frame_end)
+    st.vertex_group_mass, st.time_scale = "Hold", 1.0
+    cl.point_cache.frame_start, cl.point_cache.frame_end = 1, frames + 1
+    basis = o.shape_key_add(name="Basis", from_mix=False)
+    if gather and len(pins) == 2:
+        # the hand brings the held corners together: pinned vertices follow this key, the rest falls into folds
+        gk = o.shape_key_add(name="Gather", from_mix=False)
+        a_, b_ = (o.data.vertices[i].co.copy() for i in pins)
+        gk.data[pins[0]].co = a_.lerp(b_, gather)
+        gk.data[pins[1]].co = b_.lerp(a_, gather)
+        gk.value = 0.0
+        gk.keyframe_insert("value", frame=1)
+        gk.value = 1.0
+        gk.keyframe_insert("value", frame=max(2, frames * 2 // 3))
+    for f in range(1, frames + 1):
+        s.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    co = [v.co.copy() for v in o.evaluated_get(dg).data.vertices]
+    st.vertex_group_mass, st.time_scale = keep_vg, keep_ts
+    cl.point_cache.frame_start, cl.point_cache.frame_end = keep_fr
+    o.vertex_groups.remove(vg)
+    for m in others:
+        m.show_viewport = True
+    if gather and len(pins) == 2:
+        o.data.shape_keys.animation_data_clear()
+        o.shape_key_remove(o.data.shape_keys.key_blocks["Gather"])
+    hung = o.shape_key_add(name="Hung", from_mix=False)
+    for i, c in enumerate(co):
+        hung.data[i].co = c
+    hung.value = 1.0
+    st.rest_shape_key = basis
+    s.frame_set(s.frame_start)
+    return o
+
+
 def collider(o, friction=6.0, thickness=0.004):
     c = o.modifiers.new("Collision", "COLLISION")
     c.settings.cloth_friction = friction
