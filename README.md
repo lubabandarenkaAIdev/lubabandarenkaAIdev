@@ -22,11 +22,17 @@ Building practical AI-powered products and automation systems that help business
 
 ## Projects
 
-### AI Salon Assistant
+### LUMI Beauty
+A salon website in three languages (EN, RU, PL) with an AI assistant that helps visitors choose a treatment. Independent concept project.
 
-AI-powered solution for a beauty salon focused on customer communication, booking, and automation.
+[Live demo](https://lumi-beauty-concept.netlify.app/) · [Case study](https://anderbo.netlify.app/work/lumi/)
 
-More projects coming soon.
+### The Art of Scent
+An interactive guide to the language of perfume: choose a family on a colour wheel and the page changes with it. Independent concept project.
+
+[Live demo](https://anderbo.netlify.app/art-of-scent/) · [Case study](https://anderbo.netlify.app/work/art-of-scent/)
+
+More work in my studio portfolio, [and.erbo](https://anderbo.netlify.app/).
 
 ## Open to work
 
@@ -40,5 +46,6 @@ I'm open to freelance projects and remote opportunities in:
 
 ## Contact
 
-LinkedIn — coming soon  
-Portfolio — coming soon
+- Portfolio: [anderbo.netlify.app](https://anderbo.netlify.app/)
+- LinkedIn: [Luba Bandarenka](https://www.linkedin.com/in/luba-bandarenka-69062a453/)
+- Instagram: [@and.erbo](https://www.instagram.com/and.erbo/)
