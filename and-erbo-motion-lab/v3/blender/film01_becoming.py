@@ -276,6 +276,10 @@ def look(s):
     ivory = lib.ceramic("ivory")
     for n in ("RingA", "RingC", "RingA_Draw", "RingC_Draw", "Liquid", "Title"):
         O[n].data.materials.append(metal)
+    # metaballs re-polygonise every frame: Cycles can pair unrelated vertices between shutter samples when the
+    # vertex count happens to match, smearing a translucent membrane (seen at f301) — no motion blur on the liquid
+    for n in ("Liquid", "Pearl"):
+        O[n].cycles.use_motion_blur = False
     for n in ("RingB", "RingB_Draw", "Pearl"):
         O[n].data.materials.append(ivory)
     O["Reeds"].data.materials.append(lib.glass("reeded_glass", tint="ivory", tint_amount=0.04))
