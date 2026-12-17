@@ -12,6 +12,7 @@ Each state ends on the shape the next begins with:
 Palette: Bordeaux metal under a clear coat, ivory porcelain, ivory set, ink only in reflections and the subtitle.
 """
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -22,11 +23,14 @@ from mathutils import Matrix, Vector  # noqa: E402
 import lib  # noqa: E402
 
 A = lib.args()
+# ASPECT=9x16: the vertical cut (Reels / TikTok) of the same film — same set, light and camera path; the silk is
+# taller so it still covers the whole (taller) frame at the change. Built into its own scene file.
+VERT = os.environ.get("ASPECT") == "9x16"
 CEN = Vector((0.0, 0.0, 1.0))
 RINGS = (("RingA", 0.56, (90, 0, 0), "X", 1.0), ("RingB", 0.41, (90, 0, 60), "Y", -1.35), ("RingC", 0.27, (90, 50, -30), "X", 1.8))
 TUBE = 0.045
 SW = 300            # rings → liquid
-TITLE = 468         # name appears behind the silk
+TITLE = 486 if VERT else 468   # name appears behind the silk (frame where the silk covers everything that changes)
 
 
 def hide_keys(o, shown_from=None, hidden_from=None):
@@ -198,7 +202,8 @@ def sim(s):
     hide_keys(glass, hidden_from=TITLE)
 
     # ── 5: silk falls through the frame in front of everything (wipe) ──
-    silk = lib.cloth_sheet("Silk", size=(2.7, 2.0), cuts=(120, 90), loc=(0.0, -1.55, 2.85),
+    silk = lib.cloth_sheet("Silk", size=(2.3, 3.4) if VERT else (2.7, 2.0), cuts=(100, 150) if VERT else (120, 90),
+                           loc=(0.0, -1.55, 4.45 if VERT else 2.85),
                            rot=(math.radians(90), 0, math.radians(4)), kind="silk", frames=(430, 600))
     vs = silk.data.vertices
     wz = lambda v: (silk.matrix_world @ v.co).z  # noqa: E731
@@ -297,11 +302,12 @@ def look(s):
         lib.look_at(f, tuple(CEN))
         f.data.materials.append(flag)
         f.visible_camera = False
-    cam = lib.camera((0.0, -4.6, 1.15), focal=70, fstop=5.6)
+    cam = lib.camera((0.0, -4.6, 1.15), focal=85 if VERT else 70, fstop=5.6)
     # one slow move for the whole film: a drift from left to right with a gentle push-in
     lib.follow_path(cam, [(-0.9, -4.8, 1.25), (-0.3, -4.6, 1.15), (0.3, -4.4, 1.1), (0.15, -4.0, 1.05)], (1, s.frame_end),
                     target=lib.empty("Aim", tuple(CEN)))
     cam.data.dof.focus_object = O["Aim"]
 
 
-lib.staged("film01_becoming", sim, look, A, fps=30, seconds=20, samples=96)
+lib.staged("film01_becoming_vertical" if VERT else "film01_becoming", sim, look, A, fps=30, seconds=20, samples=96,
+           res=(1080, 1920) if VERT else (1920, 1080))
