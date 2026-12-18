@@ -1,0 +1,31 @@
+{
+  "id": "tiktok",
+  "fps": 30,
+  "duration": 450,
+  "bpm": 120,
+  "scenes": {
+    "hook": [0, 60],
+    "material": [60, 90],
+    "form": [90, 120],
+    "expression": [120, 150],
+    "beats": [150, 210],
+    "becoming": [210, 270],
+    "transform": [270, 330],
+    "identity": [330, 420],
+    "loop": [420, 450]
+  },
+  "cues": [
+    { "f": 0, "type": "riser_short", "dur": 20, "note": "hook: type rises" },
+    { "f": 18, "type": "press" },
+    { "f": 60, "type": "kick" }, { "f": 60, "type": "cut" },
+    { "f": 90, "type": "kick" }, { "f": 90, "type": "press" },
+    { "f": 120, "type": "kick" }, { "f": 120, "type": "cut" },
+    { "f": 150, "type": "kick" }, { "f": 165, "type": "kick" }, { "f": 180, "type": "kick" }, { "f": 195, "type": "kick" },
+    { "f": 150, "type": "tick" }, { "f": 165, "type": "tick" }, { "f": 180, "type": "tick" }, { "f": 195, "type": "tick" },
+    { "f": 210, "type": "kick" }, { "f": 212, "type": "swell", "dur": 50 },
+    { "f": 270, "type": "fabric", "dur": 50 },
+    { "f": 330, "type": "press" }, { "f": 330, "type": "resolve", "dur": 90 },
+    { "f": 420, "type": "fabric", "dur": 30, "note": "loop return" }
+  ],
+  "groove": { "from": 60, "to": 330, "every": 15 }
+}
