@@ -166,3 +166,22 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
 
 - `scripts/showreel_v3.py` cuts the four accepted shots — 03 lines, 01 silk (r2), 04 light, 02 paper (r2) — between a title and an end card set in Bodoni Moda + Manrope on Creme ivory, scored with the studio's own synthesised track (`assets/audio/behance.flac`). 29.97 s, 960×540, hard cuts, nothing upscaled.
 - Tests 05 and 06 are not in the reel: their r3 renders were still in the queue when the reel was cut.
+
+## Client direction change (16.12): one continuous film in one style
+
+- References from the client: liquid metal behind reeded glass; nested metal rings. Direction: abstract 3D, scenes joined into one film, studio palette only. The silk stays, inside the same film and style. The ribbon test (03) is retired: r5 ran its roll through both arch legs (path along the legs' line, 0.108 m from their centres); r6 fixed it with a numeric clearance check, but the concept moved on.
+- Styleframes (`concept01_flow.py`): bare red metal saturates every reflection to scarlet; a Bordeaux metallic base under a clear glossy coat keeps the body wine-coloured with white highlights.
+
+## film01 "The Art of Becoming" (`v3/blender/film01_becoming.py`)
+
+- One set, one light, one camera move, 20 s / 600 frames: line → three nested rings (radii 0.56 / 0.41 / 0.27 m, tube 0.045 m: concentric with clearance, they cannot touch in any orientation) → the rings become liquid (metaballs placed on the rings' exact circles at the switch frame) → drops behind reeded glass (true fluted geometry) → silk let go from above wipes the frame → "and.erbo" / THE ART OF BECOMING.
+- Faults found and fixed before the final render:
+  1. Liquid created at the floor: ring world matrices were read before evaluation. Now computed from the F-curves, with an assert that the ring centre is where it should be.
+  2. Seam on the rings where the drawn line closed: the drawing curve is swapped for a seamless cyclic ring the frame it closes.
+  3. Line joined the ring with a kink: the lead-in now arrives along the circle's own tangent.
+  4. Melt read as beads: elements leave the ring progressively, neighbours together, with little jitter.
+  5. Translucent membrane at f301: Cycles motion blur paired unrelated metaball vertices — motion blur is off for the liquid.
+  6. Vertical cut: the hung silk showed at the top of the frame, and the title showed under it at the change — taller silk hung above frame, 85 mm, change moved to f486 (inside the measured full-cover window f480–500).
+- Checks: every frame opened and sized; temporal outlier test (a frame much further from both neighbours than they are from each other) — none, in the 960×540 preview and in Full HD. Largest frame-to-frame changes are the silk wipe, as intended. f299 → f300 (rings → liquid) identical.
+- Final: 1920×1080, 24 spp + denoise, ≈ 65 s/frame on the cloud CPU, ≈ 11 h across several container restarts (resumed from the last complete frame). Encoded H.264 BT.709 with the studio's own track; silent loop version for the site.
+- Verdict: PASS (16:9). Vertical 9:16 rendering.
