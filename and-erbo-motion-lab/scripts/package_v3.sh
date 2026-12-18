@@ -17,7 +17,7 @@ for mp4 in "$NAME"/renders/v3/tests/*/*/*.mp4; do
   zip -q -X -0 "$NAME/$OUT" "$mp4" "$d/render.log" "$d"/keyframes/*.png
 done
 zip -qr -X -0 "$NAME/$OUT" "$NAME/previews/v3" "$NAME/renders/v3/showreel/and-erbo-v3-showreel-preview-960x540.mp4"
-zip -q -X -0 "$NAME/$OUT" "$NAME"/renders/v3/films/film01_becoming/*.mp4 "$NAME/renders/v3/films/film01_becoming/contact_sheet.jpg"
+zip -q -X -0 "$NAME/$OUT" "$NAME"/renders/v3/films/film01_becoming/*.mp4 "$NAME"/renders/v3/films/film01_becoming/contact_sheet*.jpg
 zip -q -X "$NAME/$OUT" "$NAME/dist/$NAME-v3-report-ru.pdf" "$NAME/dist/$NAME-film01-report-ru.pdf"
 cd "$NAME"
 unzip -tq "$OUT"

@@ -13,6 +13,7 @@ lang: ru
 | `and-erbo-the-art-of-becoming-1920x1080.mp4` | 16:9, Full HD, 20 с, со звуком | сайт, Behance, YouTube, презентации |
 | `and-erbo-the-art-of-becoming-1920x1080-silent.mp4` | 16:9, Full HD, без звука | зацикленное видео в шапке сайта |
 | `and-erbo-the-art-of-becoming-1080x1920.mp4` | 9:16, 1080×1920, 20 с, со звуком | Reels, TikTok, Stories |
+| `and-erbo-the-art-of-becoming-1080x1920-silent.mp4` | 9:16, без звука | Stories с вашей музыкой из библиотеки площадки |
 
 - **Рендер:** Blender Cycles, трассировка путей, 24 сэмпла с шумоподавлением, 30 кадров в секунду.
 - **Видео:** H.264, цветовое пространство BT.709.
@@ -37,7 +38,9 @@ lang: ru
   - Ink #141414 только в отражениях и подписи.
 - **Шрифты:** Bodoni Moda Italic для имени и Manrope для подписи, оба по лицензии OFL.
 
-![Раскадровка: кадр каждую секунду](../renders/v3/films/film01_becoming/contact_sheet.jpg)
+![Раскадровка 16:9: кадр каждую секунду](../renders/v3/films/film01_becoming/contact_sheet.jpg)
+
+![Раскадровка 9:16: кадр каждую секунду](../renders/v3/films/film01_becoming/contact_sheet_9x16.jpg)
 
 ## 3. Физика и проверки
 

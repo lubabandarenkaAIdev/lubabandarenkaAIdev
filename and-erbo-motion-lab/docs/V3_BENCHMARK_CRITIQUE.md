@@ -184,4 +184,4 @@ motion blur 180°, 30 fps. Full-resolution renders are for a local GPU (see `V3_
   6. Vertical cut: the hung silk showed at the top of the frame, and the title showed under it at the change — taller silk hung above frame, 85 mm, change moved to f486 (inside the measured full-cover window f480–500).
 - Checks: every frame opened and sized; temporal outlier test (a frame much further from both neighbours than they are from each other) — none, in the 960×540 preview and in Full HD. Largest frame-to-frame changes are the silk wipe, as intended. f299 → f300 (rings → liquid) identical.
 - Final: 1920×1080, 24 spp + denoise, ≈ 65 s/frame on the cloud CPU, ≈ 11 h across several container restarts (resumed from the last complete frame). Encoded H.264 BT.709 with the studio's own track; silent loop version for the site.
-- Verdict: PASS (16:9). Vertical 9:16 rendering.
+- Verdict: PASS (16:9). PASS (9:16): 1080×1920, 600/600 frames at the right size, no temporal outliers (median step 0.76, largest 13.2 at the silk drop, frames 515–519), encoded h264 600 frames 20.0 s with audio, 7.8 MB; silent 7.2 MB.
